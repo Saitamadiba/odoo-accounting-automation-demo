@@ -1,4 +1,4 @@
-"""Month-end: revenue release (IFRS 15), FX revaluation (IAS 21), intercompany, TB checks, flux, checklist."""
+"""Month-end: revenue release, FX revaluation, intercompany, TB checks, flux, checklist."""
 from __future__ import annotations
 
 import csv
@@ -9,6 +9,7 @@ from datetime import date
 
 from .audit import Audit
 from .config import CLOSE_DATE, DATA, ENTITIES, PERIOD_START, PRIOR_END, PRIOR_START, TOL, approver_role, convert
+from .frameworks import fx_in_profit, params, ref
 from .ledger import Ledger, currency_id
 from .revenue import load_orders, month_rollforward
 
@@ -47,8 +48,8 @@ def revenue_release(L: Ledger, audit: Audit, run_id: str, processor_result: dict
                         "subscription export and processor charges disagree for November", str(comp))
     nk = "rev:INC:2026-11"
     deferred, revenue = L.acc(ent, "deferred"), L.acc(ent, "revenue")
-    pid = _draft_entry_proposal(L, audit, run_id, nk, ent, f"IFRS 15 revenue release Nov 2026: {rf['revenue_net']:,.2f} USD",
-                                "Revenue release 2026-11 (IFRS 15)",
+    pid = _draft_entry_proposal(L, audit, run_id, nk, ent, f"Revenue release Nov 2026 ({ref('revenue')}): {rf['revenue_net']:,.2f} USD",
+                                "Revenue release 2026-11",
                                 [{"account": deferred, "debit": rf["revenue_net"], "name": "Release of contract liability"},
                                  {"account": revenue, "credit": rf["revenue_net"], "name": "Subscription revenue earned in November"}],
                                 "straight-line by day; refunds lower the transaction price (policy.json)")
@@ -64,7 +65,7 @@ def revenue_release(L: Ledger, audit: Audit, run_id: str, processor_result: dict
                            f"processor export but not in the ledger") if expl else None
     if abs(diff) > 0.005:
         audit.exception(run_id, "rev:tieout", "deferred_revenue_tieout", ent, "high",
-                        f"contract liability in the ledger {projected:,.2f} vs IFRS 15 schedule {rf['closing']:,.2f} ({diff:+,.2f} USD)",
+                        f"contract liability in the ledger {projected:,.2f} vs the revenue schedule {rf['closing']:,.2f} ({diff:+,.2f} USD)",
                         "the schedule comes from the subscription export, the ledger from processor settlements. "
                         + (f"Explained by the {tie['explained_by']}: book it and the difference closes." if expl
                            else "No processor item explains it: investigate before closing."), diff, "USD", "revenue")
@@ -108,15 +109,18 @@ def fx_revaluation(L: Ledger, audit: Audit, run_id: str) -> dict:
             rows.append(row)
             if abs(diff) >= 0.01:
                 total += diff
+        # unrealised gains stay out of profit under some frameworks (Swiss CO, French PCG)
+        deferred = round(sum(r["diff"] - fx_in_profit(params("fx"), r["diff"]) for r in rows), 2)
+        total = round(total - deferred, 2)
         clean_rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
         prior = audit.proposal(f"fx:{ent}:2026-11")
         if prior and prior["status"] in ("proposed", "approved"):
             pay = json.loads(prior["payload"])
-            res[ent] = {"items": pay.get("rows", []), "net": pay.get("net", 0.0), "status": prior["status"],
+            res[ent] = {"items": pay.get("rows", []), "all_items": pay.get("rows", []), "net": pay.get("net", 0.0), "status": prior["status"], "gains_deferred": pay.get("gains_deferred", 0.0),
                         "left_to_revalue": round(total, 2) if prior["status"] == "approved" else None}
             continue
-        res[ent] = {"items": clean_rows, "net": round(total, 2), "status": "proposed"}
-        post_rows = [r for r in rows if abs(r["diff"]) >= 0.01]
+        res[ent] = {"items": clean_rows, "all_items": clean_rows, "gains_deferred": deferred, "net": round(total, 2), "status": "proposed"}
+        post_rows = [r for r in rows if abs(fx_in_profit(params("fx"), r["diff"])) >= 0.01]
         if not post_rows:
             continue
         lines = []
@@ -126,11 +130,11 @@ def fx_revaluation(L: Ledger, audit: Audit, run_id: str) -> dict:
                           "name": f"FX revaluation {r['open_fc']:,.2f} {r['currency']} ({r['item']})"})
         net = round(total, 2)
         lines.append({"account": gain if net > 0 else loss, **({"credit": net} if net > 0 else {"debit": -net}),
-                      "name": "Unrealised FX result (IAS 21)"})
+                      "name": f"Unrealised FX result ({ref('fx')})"})
         _draft_entry_proposal(L, audit, run_id, f"fx:{ent}:2026-11", ent,
                               f"FX revaluation {ent} Nov 2026: {len(post_rows)} balances, net {net:+,.2f} {base}",
-                              "FX revaluation 2026-11 (IAS 21)", lines, "closing rate on 2026-11-30; reversed 2026-12-01",
-                              extra={"reverse_on": "2026-12-01", "rows": clean_rows, "net": net}, amount=abs(net))
+                              "FX revaluation 2026-11", lines, "closing rate on 2026-11-30; reversed 2026-12-01",
+                              extra={"reverse_on": "2026-12-01", "rows": clean_rows, "net": net, "gains_deferred": deferred}, amount=abs(net))
     return res
 
 
@@ -213,12 +217,24 @@ def tb_checks(L: Ledger, audit: Audit, run_id: str, ctx: dict) -> list[dict]:
         if v.get("status") == "approved":
             add(ent, "nothing left to revalue after the posted FX entry", abs(v.get("left_to_revalue") or 0) < 0.005,
                 f"remaining difference {v.get('left_to_revalue')}")
+    for ent, v in (ctx.get("credit_loss") or {}).items():
+        if v["status"] in ("approved", "nothing to book"):
+            add(ent, "credit loss allowance = calculation", abs(v["required"] - v["booked"]) < 0.005, f"booked {v['booked']:,.2f} vs required {v['required']:,.2f}")
+    for ent, v in (ctx.get("accruals") or {}).items():
+        if ent in ENTITIES and v["status"] == "approved":
+            add(ent, "nothing left to accrue", abs(v["left_to_accrue"]) < 0.005, f"not accrued {v['left_to_accrue']:,.2f}")
+    for s in ctx.get("vendor_statements") or []:
+        add(s["entity"], f"statement of {s['vendor']} fully explained", abs(s["unexplained"]) < 0.005, f"unexplained {s['unexplained']:,.2f} {s['currency']}")
+    g = ctx.get("consolidation") or {}
+    if "table" in g:
+        add("GROUP", "consolidated balance sums to zero", abs(g["group_sums_to"]) < 0.05, f"sum {g['group_sums_to']:,.2f}")
+        add("GROUP", "translation difference proved from the rates", abs(g["cta"] - g["cta_proof"]) < 0.05, f"booked {g['cta']:,.2f} vs recomputed {g['cta_proof']:,.2f}")
     p = ctx.get("processor") or {}
     if p:
         add("INC", "processor clearing fully explained", abs(p.get("unexplained", 1)) < 0.005, f"unexplained {p.get('unexplained')}")
     r = (ctx.get("revenue") or {}).get("tieout")
     if r:
-        add("INC", "contract liability = IFRS 15 schedule", abs(r["difference"]) < 0.005, str(r))
+        add("INC", "contract liability = revenue schedule", abs(r["difference"]) < 0.005, str(r))
     ic = ctx.get("intercompany")
     if ic:
         add("GROUP", "intercompany balances agree (EUR)", abs(ic["difference_eur"]) < 0.005,
@@ -277,14 +293,21 @@ def flux(L: Ledger, audit: Audit, run_id: str) -> list[dict]:
 # ---------------------------------------------------------------------------------------------
 CHECKLIST = [  # (workday, task, how its status is read)
     (1, "Bank statements imported, opening balances agree", "bank_import"),
+    (1, "Mailbox read: no mail waiting for a person", "mail"),
     (1, "AP inbox processed: every invoice drafted or in exceptions", "ap"),
     (2, "Cash application: every bank line matched or explained", "cash"),
     (2, "Payment processor reconciled, no unexplained difference", "processor"),
-    (3, "Revenue release (IFRS 15) approved and posted", "revenue"),
-    (3, "FX revaluation (IAS 21) approved and posted", "fx"),
+    (2, "Vendor statements reconciled", "vst"),
+    (3, "Depreciation posted, register agrees with the ledger", "dep"),
+    (3, "Accruals posted", "accr"),
+    (3, "Credit loss allowance posted", "ecl"),
+    (3, "Customer reminders released, collection cases decided", "dun"),
+    (3, "Revenue release approved and posted", "revenue"),
+    (3, "FX revaluation approved and posted", "fx"),
     (3, "Intercompany balances agreed with the other entity", "ic"),
     (4, "Trial balance checks pass", "tb"),
     (4, "Flux commentary reviewed by the controller", "flux"),
+    (5, "Group accounts consolidated, intercompany eliminated", "consol"),
     (5, "Management pack issued", "pack"),
 ]
 WORKDAYS = {1: date(2026, 12, 1), 2: date(2026, 12, 2), 3: date(2026, 12, 3), 4: date(2026, 12, 4), 5: date(2026, 12, 7)}
@@ -300,7 +323,18 @@ def checklist(audit: Audit, state: dict) -> list[dict]:
         rows = [r for r in audit.proposals() if r["natural_key"].startswith(prefix)]
         return bool(rows) and all(r["status"] == "approved" for r in rows)
 
+    def posted(prefix, ex=None):
+        rows = [r for r in audit.proposals() if r["natural_key"].startswith(prefix) and r["status"] in ("proposed", "approved")]
+        wait = sum(r["status"] == "proposed" for r in rows)
+        bad = n(ex) if ex else 0
+        return "open" if not rows else f"{wait} to approve" if wait else f"done, {bad} open" if bad else "done"
+
+    group = state.get("consolidation") or {}
     status = {
+        "mail": "done" if not n("mail:") else f"{n('mail:')} mails stopped",
+        "vst": ("done" if not n("vst:") else f"{n('vst:')} differences") if state.get("vendor_statements") else "open",
+        "dep": posted("dep:", "asset:"), "accr": posted("accr:"), "ecl": posted("ecl:"), "dun": posted("dun:", "dun:"),
+        "consol": "open" if "table" not in group else "draft, intercompany open" if group["not_eliminated"] and prop_done("consol:") else posted("consol:"),
         "bank_import": "done" if state.get("bank_import") else "open",
         "ap": "done" if not n("ap:") else f"{n('ap:')} invoices in exceptions",
         "cash": "done" if not n("bank:") and not audit.proposals(status="proposed", kind="bank_match") else

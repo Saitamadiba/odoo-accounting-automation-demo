@@ -1,0 +1,611 @@
+{
+ "approved_by": "Tax lead (demo)",
+ "approved_on": "2026-12-19",
+ "verified_on": "2026-12-19",
+ "countries": {
+  "AT": {
+   "name": "Austria",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 20.0,
+     "reduced": [
+      10.0,
+      13.0
+     ]
+    }
+   ]
+  },
+  "BE": {
+   "name": "Belgium",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 21.0,
+     "reduced": [
+      6.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  "BG": {
+   "name": "Bulgaria",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 20.0,
+     "reduced": [
+      9.0
+     ]
+    }
+   ]
+  },
+  "CH": {
+   "name": "Switzerland",
+   "eu": false,
+   "source": "https://www.estv.admin.ch/en/vat-rates-switzerland",
+   "periods": [
+    {
+     "from": "2018-01-01",
+     "to": "2023-12-31",
+     "standard": 7.7,
+     "reduced": [
+      2.5,
+      3.7
+     ]
+    },
+    {
+     "from": "2024-01-01",
+     "to": null,
+     "standard": 8.1,
+     "reduced": [
+      2.6,
+      3.8
+     ]
+    }
+   ]
+  },
+  "CN": {
+   "name": "China",
+   "eu": false,
+   "source": "VAT Law in force since 2026-01-01",
+   "periods": [
+    {
+     "from": "2019-04-01",
+     "to": null,
+     "standard": 13,
+     "reduced": [
+      9,
+      6
+     ]
+    }
+   ],
+   "check": "secondary sources (EY, KMLZ)",
+   "note": "small-scale taxpayers: 3 % simplified levy"
+  },
+  "CY": {
+   "name": "Cyprus",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 19.0,
+     "reduced": [
+      3.0,
+      5.0,
+      9.0
+     ]
+    }
+   ]
+  },
+  "CZ": {
+   "name": "Czechia",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 21.0,
+     "reduced": [
+      0.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  "DE": {
+   "name": "Germany",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": "2007-01-01",
+     "to": "2020-06-30",
+     "standard": 19,
+     "reduced": [
+      7
+     ]
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-12-31",
+     "standard": 16,
+     "reduced": [
+      5
+     ]
+    },
+    {
+     "from": "2021-01-01",
+     "to": null,
+     "standard": 19,
+     "reduced": [
+      7
+     ]
+    }
+   ]
+  },
+  "DK": {
+   "name": "Denmark",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 25.0,
+     "reduced": [
+      0.0
+     ]
+    }
+   ]
+  },
+  "EE": {
+   "name": "Estonia",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": "2024-01-01",
+     "to": "2025-06-30",
+     "standard": 22,
+     "reduced": [
+      5,
+      9
+     ]
+    },
+    {
+     "from": "2025-07-01",
+     "to": null,
+     "standard": 24,
+     "reduced": [
+      9
+     ]
+    }
+   ]
+  },
+  "ES": {
+   "name": "Spain",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 21.0,
+     "reduced": [
+      4.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "FI": {
+   "name": "Finland",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 25.5,
+     "reduced": [
+      10.0,
+      13.5
+     ]
+    }
+   ]
+  },
+  "FR": {
+   "name": "France",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 20.0,
+     "reduced": [
+      2.1,
+      5.5,
+      10.0
+     ]
+    }
+   ]
+  },
+  "GB": {
+   "name": "United Kingdom",
+   "eu": false,
+   "source": "https://www.gov.uk/vat-rates",
+   "periods": [
+    {
+     "from": "2011-01-04",
+     "to": null,
+     "standard": 20,
+     "reduced": [
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "GR": {
+   "name": "Greece",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 24.0,
+     "reduced": [
+      4.0,
+      6.0,
+      13.0,
+      17.0
+     ]
+    }
+   ]
+  },
+  "HR": {
+   "name": "Croatia",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 25.0,
+     "reduced": [
+      5.0,
+      13.0
+     ]
+    }
+   ]
+  },
+  "HU": {
+   "name": "Hungary",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 27.0,
+     "reduced": [
+      5.0,
+      18.0
+     ]
+    }
+   ]
+  },
+  "IE": {
+   "name": "Ireland",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 23.0,
+     "reduced": [
+      9.0,
+      13.5
+     ]
+    }
+   ]
+  },
+  "IN": {
+   "name": "India (GST)",
+   "eu": false,
+   "source": "https://gstcouncil.gov.in/",
+   "periods": [
+    {
+     "from": "2025-09-22",
+     "to": null,
+     "standard": 18,
+     "reduced": [
+      5,
+      40
+     ]
+    }
+   ],
+   "check": "secondary sources",
+   "note": "40 % is a higher rate for listed goods; since October 2026 rates are reviewed at one yearly meeting"
+  },
+  "IT": {
+   "name": "Italy",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 22.0,
+     "reduced": [
+      4.0,
+      5.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "JP": {
+   "name": "Japan",
+   "eu": false,
+   "source": "https://www.jetro.go.jp/en/invest/setting_up/section3/page6.html",
+   "periods": [
+    {
+     "from": "2019-10-01",
+     "to": null,
+     "standard": 10,
+     "reduced": [
+      8
+     ]
+    }
+   ]
+  },
+  "LT": {
+   "name": "Lithuania",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 21.0,
+     "reduced": [
+      5.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  "LU": {
+   "name": "Luxembourg",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 17.0,
+     "reduced": [
+      3.0,
+      8.0,
+      14.0
+     ]
+    }
+   ]
+  },
+  "LV": {
+   "name": "Latvia",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 21.0,
+     "reduced": [
+      5.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  "MT": {
+   "name": "Malta",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 18.0,
+     "reduced": [
+      5.0,
+      7.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  "NL": {
+   "name": "Netherlands",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 21.0,
+     "reduced": [
+      9.0
+     ]
+    }
+   ]
+  },
+  "PL": {
+   "name": "Poland",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 23.0,
+     "reduced": [
+      5.0,
+      8.0
+     ]
+    }
+   ]
+  },
+  "PT": {
+   "name": "Portugal",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 23.0,
+     "reduced": [
+      6.0,
+      13.0
+     ]
+    }
+   ]
+  },
+  "RO": {
+   "name": "Romania",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": "2017-01-01",
+     "to": "2025-07-31",
+     "standard": 19,
+     "reduced": [
+      5,
+      9
+     ]
+    },
+    {
+     "from": "2025-08-01",
+     "to": null,
+     "standard": 21,
+     "reduced": [
+      11
+     ]
+    }
+   ]
+  },
+  "SE": {
+   "name": "Sweden",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 25.0,
+     "reduced": [
+      6.0,
+      12.0
+     ]
+    }
+   ]
+  },
+  "SG": {
+   "name": "Singapore",
+   "eu": false,
+   "source": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates",
+   "periods": [
+    {
+     "from": "2023-01-01",
+     "to": "2023-12-31",
+     "standard": 8,
+     "reduced": [
+      0
+     ]
+    },
+    {
+     "from": "2024-01-01",
+     "to": null,
+     "standard": 9,
+     "reduced": [
+      0
+     ]
+    }
+   ]
+  },
+  "SI": {
+   "name": "Slovenia",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 22.0,
+     "reduced": [
+      5.0,
+      9.5
+     ]
+    }
+   ]
+  },
+  "SK": {
+   "name": "Slovakia",
+   "eu": true,
+   "source": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+   "periods": [
+    {
+     "from": "2011-01-01",
+     "to": "2024-12-31",
+     "standard": 20,
+     "reduced": [
+      5,
+      10
+     ]
+    },
+    {
+     "from": "2025-01-01",
+     "to": null,
+     "standard": 23,
+     "reduced": [
+      5,
+      19
+     ]
+    }
+   ]
+  },
+  "US": {
+   "name": "United States",
+   "eu": false,
+   "source": "no federal VAT: state and local sales and use tax, not modelled here",
+   "periods": [
+    {
+     "from": null,
+     "to": null,
+     "standard": 0,
+     "reduced": []
+    }
+   ]
+  }
+ }
+}

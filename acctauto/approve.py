@@ -4,9 +4,11 @@ from __future__ import annotations
 import csv
 import json
 
+from . import consolidation
 from .audit import Audit, check_approver
-from .config import OUT, PREPARER
+from .config import ENTITIES, OUT, PREPARER
 from .ledger import Ledger
+from .receivables import release_letter
 
 ROLES = ["AP lead", "Finance manager", "CFO"]
 
@@ -26,8 +28,8 @@ def approve(L: Ledger, audit: Audit, pid: int, by: str, role: str) -> str:
         raise Refused(f"P-{pid} needs {p['approver_role']} or above; {by} approved as {role}")
     pay = json.loads(p["payload"])
     ent, o = p["entity"], L.o
-    cid = L.company(ent)
     kind = p["kind"]
+    cid = L.company(ent) if ent in ENTITIES else None      # group-level proposals belong to no company
     if kind in ("ap_bill", "journal"):
         m = o.search_read("account.move", [["id", "=", p["odoo_id"]]], ["state", "amount_total", "ref", "partner_id", "line_ids"], company=cid)
         if not m:
@@ -77,6 +79,11 @@ def approve(L: Ledger, audit: Audit, pid: int, by: str, role: str) -> str:
             w.writeheader()
             w.writerows(pay["items"])
         note = f"payment file {f.name} released to the bank upload folder (payments are booked from the bank statement)"
+    elif kind in ("dunning", "consolidation"):
+        try:
+            note = release_letter(L, ent, pay, pid) if kind == "dunning" else consolidation.release(L, pay)
+        except ValueError as e:
+            raise Refused(f"P-{pid}: {e}") from e
     else:
         raise Refused(f"unknown kind {kind}")
     audit.decide(pid, "approved", by, f"{role}: {note}")

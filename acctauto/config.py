@@ -12,6 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 INBOX = DATA / "inbox"
+MAIL = DATA / "mail"
+VENDOR_STATEMENTS = DATA / "vendor_statements"
+REGISTER = DATA / "asset_register.csv"
+RULES = ROOT / "rules"
 OUT = ROOT / "out"
 AUDIT_DB = ROOT / "audit.db"
 
@@ -25,9 +29,9 @@ PREPARER = "acctauto"          # the bot's name in the audit trail; it can never
 
 # USD value of one unit of each currency, by date (latest rate on or before a date applies).
 USD_PER = {
-    "EUR": [(date(2026, 9, 1), 1.1600), (date(2026, 10, 1), 1.1550), (date(2026, 10, 31), 1.1500),
+    "EUR": [(date(2026, 7, 1), 1.1700), (date(2026, 9, 1), 1.1600), (date(2026, 10, 1), 1.1550), (date(2026, 10, 31), 1.1500),
             (date(2026, 11, 16), 1.1350), (date(2026, 11, 30), 1.1200)],
-    "GBP": [(date(2026, 9, 1), 1.3400), (date(2026, 10, 1), 1.3350), (date(2026, 10, 31), 1.3300),
+    "GBP": [(date(2026, 7, 1), 1.3500), (date(2026, 9, 1), 1.3400), (date(2026, 10, 1), 1.3350), (date(2026, 10, 31), 1.3300),
             (date(2026, 11, 16), 1.3200), (date(2026, 11, 30), 1.3100)],
 }
 
@@ -55,12 +59,19 @@ ENTITIES = {
                 "revenue": "400000", "deferred": "212000", "fees": "620000", "capital": "301000",
                 "clearing": "101450", "ic_payable": "211500", "ic_expense": "600100",
                 "marketing": "962000", "software": "600000", "rent": "612000",
-                "contractors": "600200", "fx_gain": "441000", "fx_loss": "641000"},
+                "contractors": "600200", "fx_gain": "441000", "fx_loss": "641000",
+                "fixed": "151000", "accum": "159000", "depreciation": "640100", "allowance": "121900",
+                "bad_debt": "640200", "audit": "640300", "accrued": "211100", "card": "201100"},
         "new_accounts": [("101450", "Payment processor clearing", "asset_current", False),
                          ("211500", "Intercompany payable - Demo Group GmbH", "liability_payable", True),
                          ("600100", "Intercompany services", "expense", False),
-                         ("600200", "Contractors", "expense", False)],
-        "purchase_tax": None, "allowed_vat": {0.0},
+                         ("600200", "Contractors", "expense", False),
+                         ("159000", "Accumulated depreciation", "asset_fixed", False),
+                         ("121900", "Allowance for doubtful accounts", "asset_current", False),
+                         ("640100", "Depreciation", "expense_depreciation", False),
+                         ("640200", "Credit loss expense", "expense", False),
+                         ("640300", "Audit and closing costs", "expense", False)],
+        "purchase_tax": None,
     },
     "GMBH": {
         "name": "Demo Group GmbH", "country": "DE", "currency": "EUR", "chart": "de_skr03",
@@ -68,9 +79,12 @@ ENTITIES = {
                 "eu_revenue": "8339", "ic_receivable": "1470", "fees": "4970", "capital": "0880",
                 "office": "4930", "legal": "4950", "cleaning": "4250", "hosting": "4806",
                 "consulting": "4900", "design": "4900", "rent": "4210",
-                "fx_gain": None, "fx_loss": None},
+                "fx_gain": None, "fx_loss": None,
+                # SKR03 practice: depreciation is credited to the asset account itself (direct method)
+                "fixed": "0410", "accum": "0410", "depreciation": "4830", "allowance": "0996",
+                "bad_debt": "2450", "audit": "4957", "accrued": "0970"},
         "new_accounts": [("0880", "Share capital", "equity", False)],
-        "purchase_tax": "19% I", "allowed_vat": {19.0, 7.0, 0.0},
+        "purchase_tax": "19% I",
     },
 }
 

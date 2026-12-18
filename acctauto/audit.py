@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS exceptions(
   id INTEGER PRIMARY KEY, natural_key TEXT UNIQUE, run_id TEXT, kind TEXT, entity TEXT, severity TEXT,
   title TEXT, detail TEXT, amount REAL, currency TEXT, source TEXT, status TEXT, created_at TEXT,
   updated_at TEXT, resolved_at TEXT);
+CREATE TABLE IF NOT EXISTS mail(message_id TEXT PRIMARY KEY, at TEXT, sender TEXT, subject TEXT, status TEXT, files TEXT);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, at TEXT, actor TEXT, action TEXT, ref TEXT, detail TEXT);
 """
 

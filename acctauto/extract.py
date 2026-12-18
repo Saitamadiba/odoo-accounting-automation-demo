@@ -1,15 +1,19 @@
 """Invoice capture: PDF -> fields.
 
-Two extractors produce the same `InvoiceDoc`:
+All extractors produce the same `InvoiceDoc`:
   * `parse_text`: deterministic, for PDFs with a text layer (German and English layouts, both
     number formats). No AI: same input, same output.
-  * `llm.extract_with_claude`: optional, for scans without a text layer (ACCTAUTO_LLM=1). Claude
-    reads the page; its output goes through exactly the same validation as the parser's, and the
-    proposal is labelled "AI-extracted: compare with the image".
+  * scans without a text layer, by ACCTAUTO_SCAN:
+      local   (default) `local_scan`: two readers on this machine must agree; nothing leaves it
+      claude  `llm.extract_with_claude`: Claude reads the page through the API
+      off     manual entry
+    Whatever read it, the result goes through the same validation as the parser's, and the proposal
+    is labelled "AI-extracted: compare with the image".
 """
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -132,11 +136,23 @@ def parse_text(text: str) -> InvoiceDoc:
     return d
 
 
-def extract(p: Path, allow_llm: bool = False) -> InvoiceDoc:
+def scan_mode() -> str:
+    """local (default): read on this machine, nothing is sent anywhere. claude: Claude API. off: manual entry."""
+    mode = os.environ.get("ACCTAUTO_SCAN", "claude" if os.environ.get("ACCTAUTO_LLM") == "1" else "local")
+    if mode not in ("local", "claude", "off"):
+        raise SystemExit(f"ACCTAUTO_SCAN must be local, claude or off, not '{mode}'")
+    return mode
+
+
+def extract(p: Path) -> InvoiceDoc:
     text = pdf_text(p)
     if text.strip():
         return parse_text(text)
-    if allow_llm:
+    mode = scan_mode()
+    if mode == "claude":
         from .llm import extract_with_claude
         return extract_with_claude(p)
-    raise ValueError("no text layer (scanned image): needs manual entry, or set ACCTAUTO_LLM=1 to let Claude read it")
+    if mode == "local":
+        from .local_scan import extract_local
+        return extract_local(p)
+    raise ValueError("no text layer (scanned image): needs manual entry, scan reading is off (ACCTAUTO_SCAN)")

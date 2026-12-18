@@ -1,8 +1,8 @@
 {
-  "version": "2026-11",
-  "framework": "IFRS (demo policy, synthetic group)",
+  "version": "2026-11.2",
+  "framework": "ifrs",
   "signed_off_by": "Group Controller (demo)",
-  "signed_off_on": "2026-11-02",
+  "signed_off_on": "2026-12-01",
   "revenue": {
     "standard": "IFRS 15",
     "pattern": "straight-line by day over the subscription period",
@@ -18,5 +18,33 @@
     "rate": "closing rate on the close date",
     "reversal": "reversed on the first day of the next period"
   },
-  "posting": "the automation creates drafts and proposals only; a named person approves; the preparer can never approve"
+  "posting": "the automation creates drafts and proposals only; a named person approves; the preparer can never approve",
+  "dunning": {
+    "levels": [
+      {
+        "level": 1,
+        "days": 7
+      },
+      {
+        "level": 2,
+        "days": 21
+      },
+      {
+        "level": 3,
+        "days": 45
+      }
+    ],
+    "collections_days": 90,
+    "min_amount": 50,
+    "hold": "no reminder while any bank line of that customer is unexplained"
+  },
+  "recurring_accruals": [
+    {
+      "entity": "INC",
+      "text": "Audit of the 2026 accounts, 1/12 of 24,000",
+      "amount": 2000.0,
+      "account": "audit"
+    }
+  ],
+  "accruals": "goods and services received by the close date and not booked; reversed on the first day of the next period"
 }

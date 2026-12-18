@@ -78,10 +78,11 @@ def draw(c: canvas.Canvas, inv: dict):
     c.drawString(50, y, f"{L['vat_id']}: {v.get('vat') or '-'}    {L['iban']}: {inv['iban']}")
 
 
-def write_invoice(path: Path, inv: dict, scanned: bool = False):
+def write_invoice(path: Path, inv: dict, scanned: bool | str = False):
+    """scanned: False = normal PDF; True = a decent office scan; 'bad' = a blurred, tilted low-resolution one."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if not scanned:
-        c = canvas.Canvas(str(path), pagesize=A4)
+        c = canvas.Canvas(str(path), pagesize=A4, invariant=1)
         c.setTitle(f"Invoice {inv['number']}")
         draw(c, inv)
         c.showPage()
@@ -91,26 +92,31 @@ def write_invoice(path: Path, inv: dict, scanned: bool = False):
     from pypdf import PdfReader
     from PIL import Image  # reportlab depends on Pillow
     buf = io.BytesIO()
-    c = canvas.Canvas(buf, pagesize=A4)
+    c = canvas.Canvas(buf, pagesize=A4, invariant=1)
     draw(c, inv)
     c.showPage(); c.save()
-    img = _rasterise(buf.getvalue())
-    c = canvas.Canvas(str(path), pagesize=A4)
+    img = _scan(buf.getvalue(), bad=scanned == "bad")
+    c = canvas.Canvas(str(path), pagesize=A4, invariant=1)
+    c.setTitle("scan")
     c.drawImage(ImageReader(img), 0, 0, width=A4[0], height=A4[1])
     c.showPage(); c.save()
     assert not PdfReader(str(path)).pages[0].extract_text().strip()
     del Image
 
 
-def _rasterise(pdf_bytes: bytes):
-    """Draw the same content as a bitmap with Pillow (no external renderer needed)."""
-    from PIL import Image, ImageDraw
-    from pypdf import PdfReader
-    text = PdfReader(io.BytesIO(pdf_bytes)).pages[0].extract_text()
-    img = Image.new("L", (1240, 1754), 255)
-    d = ImageDraw.Draw(img)
-    y = 60
-    for line in text.splitlines():
-        d.text((70, y), line, fill=0)
-        y += 22
-    return img
+def _scan(pdf_bytes: bytes, bad: bool):
+    """Turn the page into a picture, the way an office scanner does (pdftoppm, part of poppler)."""
+    import subprocess
+    import tempfile
+
+    from PIL import Image, ImageFilter
+    with tempfile.TemporaryDirectory() as t:
+        src = Path(t) / "page.pdf"
+        src.write_bytes(pdf_bytes)
+        subprocess.run(["pdftoppm", "-r", "200", "-gray", "-png", "-singlefile", str(src), str(Path(t) / "page")],
+                       capture_output=True, check=True, timeout=60)
+        img = Image.open(Path(t) / "page.png").convert("L")
+    w, h = img.size
+    if bad:
+        return img.resize((w // 5, h // 5)).filter(ImageFilter.GaussianBlur(0.8)).resize((w, h)).rotate(2.2, fillcolor=225)
+    return img.filter(ImageFilter.GaussianBlur(0.6)).rotate(0.3, fillcolor=250)

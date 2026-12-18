@@ -1,12 +1,12 @@
 """Accounts payable: inbox PDFs -> validated DRAFT vendor bills in Odoo, or exceptions.
 
 Controls, in order (an invoice is drafted only if every one passes):
-  capture       text layer present (or AI extraction when enabled), required fields found
+  capture       text layer present (scans: two local readers must agree, see local_scan.py), required fields found
   entity        the 'bill to' is one of the group's companies
   vendor        known vendor of that company (VAT ID, then exact name)
   bank details  bank account on the invoice = the one in the vendor master (else HOLD: call back)
   arithmetic    lines = net, net x rate = VAT, net + VAT = total
-  VAT rate      allowed for the company and the vendor's country
+  VAT rate      valid for the two countries on the invoice date (rules/vat_rates.json)
   duplicate     same vendor + same normalised number already in Odoo (any state) or earlier in this inbox
   PO            PO exists, same vendor and currency; price <= PO price + 2 %; billed qty <= received
                 and not yet billed (3-way); without a PO, coding comes from the vendor's history
@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import re
 from collections import Counter
 from difflib import SequenceMatcher
 
+from . import vat
 from .audit import Audit
 from .config import ENTITIES, INBOX, TOL, approver_role, convert
 from .extract import InvoiceDoc, extract, sha256_file
@@ -34,7 +34,6 @@ def norm(s: str) -> str:
 class AP:
     def __init__(self, L: Ledger, audit: Audit, run_id: str):
         self.L, self.o, self.audit, self.run_id = L, L.o, audit, run_id
-        self.allow_llm = os.environ.get("ACCTAUTO_LLM") == "1"
         self.vendors = {k: self._vendors(k) for k in ENTITIES}
         self.seen_in_run: dict[tuple[str, int, str], str] = {}
         self.stats = Counter()
@@ -42,7 +41,7 @@ class AP:
     def _vendors(self, ent):
         cid = self.L.company(ent)
         rows = self.o.search_read("res.partner", [["company_id", "=", cid], ["supplier_rank", ">", 0]],
-                                  ["id", "name", "ref", "bank_ids", "country_id"], company=cid)
+                                  ["id", "name", "ref", "bank_ids", "country_code"], company=cid)
         banks = {b["id"]: b["acc_number"] for b in self.o.search_read(
             "res.partner.bank", [["partner_id", "in", [r["id"] for r in rows]]], ["acc_number"], company=cid)}
         for r in rows:
@@ -51,13 +50,17 @@ class AP:
 
     # ------------------------------------------------------------------------------------------
     def run(self):
-        done = {r["source_sha256"] for r in self.audit.proposals(kind="ap_bill")}
+        done = {r["source_sha256"]: r["source"] for r in self.audit.proposals(kind="ap_bill")}
         for pdf in sorted(INBOX.glob("*.pdf")):
             sha = sha256_file(pdf)
+            if sha in done and done[sha] != pdf.name:     # the very same file under another name
+                self.fail(pdf, sha, [("duplicate", f"identical file to {done[sha]}, already processed (re-sent copy)")])
+                continue
             if sha in done:
                 self.stats["already_drafted"] += 1
                 continue
             self.process(pdf, sha)
+            done = {r["source_sha256"]: r["source"] for r in self.audit.proposals(kind="ap_bill")}
         self.audit.resolve_stale(self.run_id, "ap:")
         return dict(self.stats)
 
@@ -73,7 +76,7 @@ class AP:
 
     def process(self, pdf, sha):
         try:
-            doc = extract(pdf, allow_llm=self.allow_llm)
+            doc = extract(pdf)
         except Exception as e:  # noqa: BLE001 - any capture failure goes to a person
             return self.fail(pdf, sha, [("no_text_layer" if "text layer" in str(e) else "capture", str(e))])
         reasons = []
@@ -115,10 +118,12 @@ class AP:
         if doc.net is not None and doc.vat is not None and abs(doc.net + doc.vat - doc.total) > TOL["arith_abs"]:
             reasons.append(("arithmetic", f"net {doc.net:.2f} + VAT {doc.vat:.2f} = {doc.net + doc.vat:.2f}, total printed {doc.total:.2f}"))
 
-        domestic = vendor["country_id"] and vendor["country_id"][1] in ("Germany",) and ent == "GMBH"
-        allowed = {19.0, 7.0} if domestic else {0.0}
-        if (doc.vat_rate or 0.0) not in allowed:
-            reasons.append(("vat_rate", f"VAT rate {doc.vat_rate} % is not valid here (allowed: {sorted(allowed)})"))
+        try:
+            allowed, why = vat.allowed(ENTITIES[ent]["country"], vendor["country_code"] or "?", doc.invoice_date)
+            if (doc.vat_rate or 0.0) not in allowed:
+                reasons.append(("vat_rate", f"VAT rate {doc.vat_rate:g} % is not valid here (allowed: {', '.join(f'{x:g}' for x in sorted(allowed))} %; {why})"))
+        except KeyError as e:
+            reasons.append(("vat_rate", str(e)))
 
         # crash recovery: a draft this bot made from this very file (sha in its narration) is adopted, not duplicated
         mine = self.o.search_read("account.move", [["company_id", "=", cid], ["move_type", "=", "in_invoice"],

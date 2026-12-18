@@ -3,7 +3,7 @@
   * Odoo: two companies (Demo Group Inc., USD, generic chart; Demo Group GmbH, EUR, SKR03),
     rates, vendors, customers, intercompany partners, purchase orders, and the posted history of
     September and October (bills, invoices, payments, processor settlements, revenue releases).
-  * data/: what arrives for the November close: vendor invoice PDFs (data/inbox), the two bank
+  * data/: what arrives for the November close: e-mails with vendor invoices and statements (data/mail), the two bank
     statements, the payment processor's balance transactions and payouts, the subscription export.
   * data/planted.json: the answer key. Every planted problem, so tests can prove each one is
     caught and nothing clean is flagged.
@@ -13,12 +13,15 @@ Deterministic (seed 20261218). Refuses to run twice on the same database.
 from __future__ import annotations
 
 import csv
+import io
 import json
 import random
 import shutil
 from datetime import date, timedelta
+from email.message import EmailMessage
+from email.utils import formataddr
 
-from .config import DATA, ENTITIES, HISTORY_START, INBOX, usd_per
+from .config import DATA, ENTITIES, HISTORY_START, INBOX, MAIL, VENDOR_STATEMENTS, usd_per
 from .ledger import Ledger, currency_id
 from .odoo import Odoo
 from .pdfgen import write_invoice
@@ -60,6 +63,17 @@ CUSTOMERS = {
     "seeblick": ("Seeblick Apps GmbH", "DE", "EUR", "19%", "revenue", iban("DE", "999999990000020005")),
     "harbor": ("Harbor Kids Media Inc.", "US", "USD", "0% EX", "ic_revenue", "ACH 000000009-31337"),
 }
+CUSTOMERS |= {
+    "nebel": ("Nebel Games GmbH", "DE", "EUR", "19%", "revenue", iban("DE", "999999990000020006")),
+    "polar": ("Polar Verlag GmbH", "DE", "EUR", "19%", "revenue", iban("DE", "999999990000020007")),
+}
+MAIL_DOMAIN = {"brandt": "brandt-cloud.example", "kessler": "kessler-buero.example", "vogel": "vogel-it.example", "hartmann": "hartmann-service.example",
+               "lindner": "lindner-recht.example", "thames": "thames-design.example", "bayview": "bayview-ads.example",
+               "crescent": "crescent-analytics.example", "summit": "summit-workspace.example", "granite": "granite-contractors.example"}
+ASSETS = [  # contributed by the shareholders on 2026-09-01: id, entity, name, class, cost
+    ("A-001", "INC", "Laptops (10)", "it", 18990.0), ("A-002", "INC", "Meeting room furniture", "furniture", 6000.0),
+    ("A-101", "GMBH", "Test devices and servers", "it", 14400.0), ("A-102", "GMBH", "Office furniture", "furniture", 7800.0),
+    ("A-103", "GMBH", "Conference phone", "it", 850.0)]
 IC_PARTNER = {"INC": "Demo Group GmbH (intercompany)", "GMBH": "Demo Group Inc. (intercompany)"}
 
 
@@ -70,7 +84,8 @@ class Seeder:
         self.rng = random.Random(SEED)
         self.partner: dict[str, int] = {}
         self.tax: dict[tuple[str, str], int] = {}
-        self.planted: dict[str, list] = {"ap": [], "cash": [], "processor": [], "revenue": [], "ic": [], "fx": [], "flux": []}
+        self.planted: dict[str, list] = {"ap": [], "cash": [], "processor": [], "revenue": [], "ic": [], "fx": [], "flux": [],
+                                         "mail": [], "statements": [], "receivables": [], "assets": [], "scans": [], "accruals": []}
         self.po: dict[str, dict] = {}
 
     # ---------------- setup ---------------------------------------------------------------
@@ -125,7 +140,7 @@ class Seeder:
         for k, (ent, name, ctry, ccy, vat, bank, role, loc, addr) in VENDORS.items():
             cid = L.company(ent)
             pid = o.create("res.partner", {"name": name, "company_id": cid, "is_company": True,
-                                           "country_id": self.country(ctry), "ref": vat or k.upper(),
+                                           "country_id": self.country(ctry), "ref": vat or k.upper(), "email": f"billing@{MAIL_DOMAIN[k]}",
                                            "supplier_rank": 1}, company=cid)
             o.create("res.partner.bank", {"partner_id": pid, "acc_number": bank, "company_id": cid,
                                           "allow_out_payment": True}, company=cid)
@@ -133,7 +148,8 @@ class Seeder:
         for k, (name, ctry, ccy, tax, role, bank) in CUSTOMERS.items():
             cid = L.company("GMBH")
             pid = o.create("res.partner", {"name": name, "company_id": cid, "is_company": True,
-                                           "country_id": self.country(ctry), "customer_rank": 1}, company=cid)
+                                           "country_id": self.country(ctry), "customer_rank": 1,
+                                           "email": f"accounts@{k}.example"}, company=cid)
             o.create("res.partner.bank", {"partner_id": pid, "acc_number": bank, "company_id": cid}, company=cid)
             self.partner[k] = pid
         # intercompany counterparties, each owned by the entity that books against it
@@ -277,6 +293,16 @@ class Seeder:
             st = L.statement_line("GMBH", d, f"{CUSTOMERS[inv['cust']][0]} {inv['name']}", inv["amount_total"], partner=line["partner_id"][0])
             L.settle("GMBH", st, line["account_id"][0], partner=line["partner_id"][0], reconcile_with=[line["id"]])
 
+        # two late payers: one reminder case, one that needs a decision
+        self.polar = self.out_invoice("GMBH", "polar", "2026-09-10", [("App licence and support", 1, 1500.0)], "EUR", "19%", "revenue")
+        self.nebel = self.out_invoice("GMBH", "nebel", "2026-07-15", [("App licence and support", 1, 3000.0)], "EUR", "19%", "revenue")
+        self.planted["receivables"] += [
+            {"kind": "collections", "partner": CUSTOMERS["nebel"][0], "why": "117 days overdue: a person decides"},
+            {"kind": "letter", "partner": CUSTOMERS["polar"][0], "level": 3}, {"kind": "letter", "partner": CUSTOMERS["harbor"][0], "level": 2},
+            {"kind": "held", "partner": CUSTOMERS["donau"][0], "why": "has paid, the payment is not matched yet"},
+            {"kind": "held", "partner": CUSTOMERS["rhein"][0], "why": "has paid, quoting the wrong invoice"}]
+        self.fixed_assets()
+
         # --- intercompany service fees ----------------------------------------------------
         self.ic = []
         for d, amt, desc in (("2026-09-30", 45800.0, "Development services September 2026"),
@@ -312,6 +338,30 @@ class Seeder:
         self.planted["fx"] += [{"entity": "INC", "ref": self.ic[1][0]["name"], "currency": "EUR"},
                                {"entity": "GMBH", "ref": self.harbor["name"], "currency": "USD"},
                                {"entity": "GMBH", "ref": "TDS-1187", "currency": "GBP"}]
+
+    def fixed_assets(self):
+        from .assets import acc_dep
+        L, rows = self.L, [dict(id=i, entity=e, name=n, **{"class": c}, cost=x, in_service="2026-09-01") for i, e, n, c, x in ASSETS]
+        DATA.mkdir(exist_ok=True)
+        with open(DATA / "asset_register.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, ["id", "entity", "name", "class", "cost", "in_service"])
+            w.writeheader()
+            w.writerows(rows)
+        for ent in ENTITIES:
+            mine = [r for r in rows if r["entity"] == ent]
+            total = sum(r["cost"] for r in mine)
+            L.entry(ent, "2026-09-01", "Equipment contributed by the shareholders", [
+                {"account": L.acc(ent, "fixed"), "debit": total}, {"account": L.acc(ent, "capital"), "credit": total}], post=True)
+            before = 0.0
+            for end in ("2026-09-30", "2026-10-31"):
+                upto = round(sum(acc_dep(r, D(end)) for r in mine), 2)
+                L.entry(ent, end, f"Depreciation {end[:7]}", [{"account": L.acc(ent, "depreciation"), "debit": upto - before},
+                                                             {"account": L.acc(ent, "accum"), "credit": upto - before}], post=True)
+                before = upto
+        # a camera booked to fixed assets and never entered in the register
+        L.entry("INC", "2026-10-12", "Camera, company card", [{"account": L.acc("INC", "fixed"), "debit": 1250.0},
+                                                              {"account": L.acc("INC", "card"), "credit": 1250.0}], post=True)
+        self.planted["assets"].append({"entity": "INC", "amount": 1250.0, "why": "camera in the ledger, not in the asset register"})
 
     # ---------------- subscriptions + processor -------------------------------------------
     def subscriptions(self):
@@ -409,17 +459,18 @@ class Seeder:
                 for o in orders]
         for start, end in ((D("2026-09-01"), D("2026-09-30")), (D("2026-10-01"), D("2026-10-31"))):
             rf = month_rollforward(objs, start, end)
-            L.entry("INC", end.isoformat(), f"Revenue release {start:%Y-%m} (IFRS 15)", [
-                {"account": acc["deferred"], "debit": rf["revenue_net"], "name": "IFRS 15 release"},
-                {"account": L.acc("INC", "revenue"), "credit": rf["revenue_net"], "name": "IFRS 15 release"}], post=True)
+            L.entry("INC", end.isoformat(), f"Revenue release {start:%Y-%m}", [
+                {"account": acc["deferred"], "debit": rf["revenue_net"], "name": "Revenue release"},
+                {"account": L.acc("INC", "revenue"), "credit": rf["revenue_net"], "name": "Revenue release"}], post=True)
         self.orders, self.txns, self.payouts = orders, txns, payouts
 
     # ---------------- November inputs -------------------------------------------------------
     def inbox(self):
-        """November vendor invoices as PDFs; the planted problems are listed in planted['ap']."""
-        if INBOX.exists():
-            shutil.rmtree(INBOX)
-        INBOX.mkdir(parents=True)
+        """November vendor invoices as PDFs, each attached to an e-mail from the vendor; the planted problems are listed in planted['ap']."""
+        for folder in (INBOX, MAIL, VENDOR_STATEMENTS):
+            if folder.exists():
+                shutil.rmtree(folder)
+            folder.mkdir(parents=True)
         rng = self.rng
         docs = []   # (filename, inv dict, scanned, trap or None)
 
@@ -494,15 +545,75 @@ class Seeder:
         self.make_po("PO-GMBH-0017", "thames", "2026-11-05", [("Store screenshots refresh", 1, 2200.00)])
         add(inv("thames", "TDS-1209", "2026-11-27", [("Store screenshots refresh", 1, 2200.00)], po="PO-GMBH-0017", ccy="EUR"), trap="currency_mismatch")
         add(inv("crescent", "CA-77381", "2026-11-01", [("Analytics platform - monthly", 1, 3200.00), ("Extra seats", 5, 40.00)],
-                po="PO-INC-0007"), trap="no_text_layer", scanned=True)
+                po="PO-INC-0007"), trap="scan", scanned=True)
+        add(inv("hartmann", "HG-26-11-133", "2026-11-24", [("Fensterreinigung", 1, 310.00)]), trap="unreadable_scan", scanned="bad")
 
+        by_name = {v[1]: k for k, v in VENDORS.items()}
+        tmp = DATA / "_tmp"
+        tmp.mkdir(exist_ok=True)
         for fname, x, scanned, trap in docs:
-            write_invoice(INBOX / fname, x, scanned=scanned)
-            if trap:
+            write_invoice(tmp / fname, x, scanned=scanned)
+            who = by_name.get(x["vendor"]["name"])
+            self.mail(f"billing@{MAIL_DOMAIN[who] if who else 'nordlicht-events.example'}", x["vendor"]["name"], f"Invoice {x['number']}", [(fname, (tmp / fname).read_bytes())])
+            if trap == "scan":
+                self.planted["scans"].append({"file": fname, "number": x["number"]})
+            elif trap:
                 self.planted["ap"].append({"file": fname, "trap": trap, "number": x["number"]})
+        self.mail_traps(inv, tmp)
+        shutil.rmtree(tmp)
+        self.vendor_statements()
+        self.planted["accruals"] = [
+            {"entity": "INC", "has": "BAN-55399", "amount": 2950.0}, {"entity": "INC", "has": "PO-INC-0008", "amount": 3400.0},
+            {"entity": "INC", "has": "Audit", "amount": 2000.0}, {"entity": "GMBH", "has": "PO-GMBH-0016", "amount": 1314.0},
+            {"entity": "GMBH", "has": "PO-GMBH-0017", "amount": 2200.0}, {"entity": "GMBH", "has": "VIT-26-0630", "amount": 2800.0},
+            {"entity": "GMBH", "has": "HG-26-11-127", "amount": 620.0}]
         self.planted["ap_clean"] = [f for f, _, _, t in docs if not t]
         self.planted["flux"] += [{"entity": "INC", "account": "962000", "why": "4 Bayview invoices in Nov vs 2 in Oct"},
                                  {"entity": "GMBH", "account": "4950", "why": "EU trademark filing 9,500 in Nov"}]
+
+    def mail(self, addr, name, subject, files=(), body="Please find our document attached.", auth="spf=pass; dkim=pass"):
+        self.n_mail = getattr(self, "n_mail", 0) + 1
+        m = EmailMessage()
+        m["From"], m["To"], m["Subject"] = formataddr((name, addr)), "invoices@demo-group.example", subject
+        m["Message-ID"] = f"<{self.n_mail:04d}@{addr.split('@')[1]}>"
+        m["Authentication-Results"] = f"mx.demo-group.example; {auth}"
+        m.set_content(body)
+        for fname, data in files:
+            kind = ("text", "csv") if fname.endswith(".csv") else ("application", "pdf") if fname.endswith(".pdf") else ("application", "octet-stream")
+            m.add_attachment(data, maintype=kind[0], subtype=kind[1], filename=fname)
+        (MAIL / f"{self.n_mail:04d}.eml").write_bytes(bytes(m))
+        return m["Message-ID"]
+
+    def mail_traps(self, inv, tmp):
+        fake = inv("kessler", "KB-2026-0502", "2026-11-27", [("Toner schwarz", 20, 89.00)], iban_=iban("DE", "999999990000006666"))
+        write_invoice(tmp / "fake.pdf", fake)
+        pdf = (tmp / "fake.pdf").read_bytes()
+        for kind, mid in (
+                ("mail_lookalike_sender", self.mail("billing@kesler-buero.example", "Kessler Bürobedarf GmbH", "Rechnung KB-2026-0502", [("KB-2026-0502.pdf", pdf)])),
+                ("mail_forged_sender", self.mail("billing@vogel-it.example", "Vogel IT-Beratung GmbH", "Rechnung VIT-26-0641", [("VIT-26-0641.pdf", pdf)], auth="spf=fail; dkim=fail")),
+                ("mail_bad_attachment", self.mail("rechnung@office-scan.example", "Scanner", "Rechnung November", [("Rechnung_November.pdf", b"MZ demo file, not a real program")])),
+                ("mail_link_only", self.mail("billing@summit-workspace.example", "Summit Workspace LLC", "Your invoice is ready", body="Download it here: https://invoices.example/d/8841"))):
+            self.planted["mail"].append({"kind": kind, "message_id": mid})
+
+    def vendor_statements(self):
+        gross = lambda net: round(net * 1.19, 2)
+        data = {
+            "bayview": ("USD", [("BAN-55102", "2026-10-07", 6200.0), ("BAN-55188", "2026-10-21", 5900.0), ("", "2026-11-06", -12100.0), ("BAN-55240", "2026-11-04", 6400.0),
+                                ("BAN-55277", "2026-11-11", 7100.0), ("BAN-55314", "2026-11-18", 6800.0), ("BAN-55351", "2026-11-25", 7300.0), ("BAN-55399", "2026-11-28", 2950.0)]),
+            "kessler": ("EUR", [("KB-2026-0412", "2026-10-14", gross(1032.0)), ("", "2026-10-29", -gross(1032.0)), ("KB-2026-0467", "2026-11-06", gross(875.0)),
+                                ("KB-2026-0489", "2026-11-17", gross(1156.0)), ("KB-2026-0495", "2026-11-23", gross(2190.0)), ("KC-2026-0031", "2026-11-25", -gross(98.0))]),
+            "thames": ("GBP", [("TDS-1187", "2026-10-20", 4950.0), ("TDS-1203", "2026-11-24", 2160.0), ("TDS-1209", "2026-11-27", 2200.0)]),
+            "granite": ("USD", [("GCS-3391", "2026-10-31", 12750.0), ("", "2026-11-26", -12750.0), ("GCS-3420", "2026-11-30", 11900.0), ("GCS-3421", "2026-11-30", 3680.0)])}
+        for k, (ccy, rows) in data.items():
+            buf = io.StringIO()
+            buf.write(f"# vendor={VENDORS[k][1]};date=2026-11-30;currency={ccy};closing={sum(r[2] for r in rows):.2f}\n")
+            w = csv.writer(buf)
+            w.writerow(["number", "date", "type", "amount"])
+            for n, d, a in rows:
+                w.writerow([n, d, "payment" if not n else "credit" if a < 0 else "invoice", f"{a:.2f}"])
+            self.mail(f"billing@{MAIL_DOMAIN[k]}", VENDORS[k][1], "Statement of account 2026-11-30", [(f"statement_{k}_2026-11.csv", buf.getvalue().encode())])
+        self.planted["statements"] += [{"kind": "statement_missing_invoice", "number": "BAN-55399"}, {"kind": "statement_missing_credit_note", "number": "KC-2026-0031"},
+                                       {"kind": "statement_amount_differs", "number": "TDS-1187"}]
 
     def bank_files(self):
         L = self.L

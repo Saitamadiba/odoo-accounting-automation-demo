@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accounting frameworks, Demo Group close November 2026</title>
+<style>
+:root{color-scheme:light dark;--ink:#16202b;--soft:#566373;--line:#d5dce3;--bg:#f6f8f9;--card:#fff;--mark:#0b6157;--tint:#e3f0ee;--warn:#8a4b00}
+@media(prefers-color-scheme:dark){:root{--ink:#e6ebef;--soft:#9aa7b3;--line:#313c47;--bg:#12181e;--card:#1a222a;--mark:#6cc7b9;--tint:#1d3532;--warn:#e7ad62}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Helvetica,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 60px}h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px}p{margin:4px 0 10px}.soft{color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:20px 0}label{display:block;font-size:13px;color:var(--soft)}
+select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:230px}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}th{font-size:13px;color:var(--soft);font-weight:600}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.on td{background:var(--tint)}.ref{font-weight:600;color:var(--mark)}.chk{font-size:12.5px;color:var(--soft)}a{color:var(--mark)}.warn{color:var(--warn)}
+button.k{font:inherit;background:none;border:0;padding:0;color:var(--mark);text-decoration:underline;cursor:pointer;text-align:left}
+</style>
+<main>
+<h1>Accounting frameworks</h1>
+<p class="soft">Demo Group, close of November 2026. Synthetic data. One set of books, each framework's rules applied to it.</p>
+<div class="bar"><div><label for="a">Framework</label><select id="a"></select></div><div><label for="b">Compare with</label><select id="b"></select></div></div>
+<p id="use"></p>
+<div class="wrap"><table id="rules"></table></div><div id="soon"></div>
+<h2>Effect on this close</h2><p class="soft">Amounts to date. The first column is the group profit compared with the reporting framework. Choose a row to open it.</p>
+<div class="wrap"><table id="bridge"></table></div>
+<p class="chk">Loss rates, useful lives and low-value limits are policy inputs of this demo. Each company sets its own with its auditor.</p>
+<h2>VAT on a date</h2>
+<div class="bar"><div><label for="c">Country</label><select id="c"></select></div><div><label for="d">Invoice date</label><input id="d" type="date" value="2026-11-30"></div></div>
+<p id="vat" aria-live="polite"></p>
+<h2>Rule watch</h2><div id="watch"></div>
+</main>
+<script>
+const D=/*DATA*/null, $=i=>document.getElementById(i), F=D.fw.frameworks, B=D.bridge;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const link=(u,x)=>{if(!/^https?:\/\//.test(u||""))return el("span",u||"");const a=el("a",x||"source");a.href=u;a.rel="noreferrer";return a};
+const money=v=>(Math.abs(v)<.005?0:v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const T={revenue:"Revenue",receivables:"Receivables",fixed_assets:"Fixed assets",fx:"Currency",consolidation:"Group accounts"};
+const row=(tag,cells)=>{const r=el("tr");cells.forEach(([x,c])=>{const d=el(tag,null,c);x instanceof Node?d.append(x):d.textContent=x;r.append(d)});return r};
+function cell(r){const d=el("div");d.append(el("div",r.ref,"ref"),el("div",r.text));const c=el("div","Checked: "+r.check+" ","chk");if(r.source)c.append(link(r.source));d.append(c);return d}
+for(const k in F)for(const s of ["a","b"]){const o=el("option",F[k].name);o.value=k;$(s).append(o)}
+$("b").prepend(Object.assign(el("option","nothing"),{value:""}));$("a").value=B.reporting;$("b").value="";
+function draw(){const a=$("a").value,b=$("b").value,x=F[a];
+ $("use").textContent=x.region+". Used for "+x.typical_use+"."+(a===B.reporting?" This is the group's reporting framework.":"");
+ const t=$("rules");t.replaceChildren(row("th",[["Topic"],[x.name],...(b?[[F[b].name]]:[])]));
+ for(const k in T)t.append(row("td",[[T[k]],[cell(x.rules[k])],...(b?[[cell(F[b].rules[k])]]:[])]));
+ const s=$("soon");s.replaceChildren();for(const k of b?[a,b]:[a])for(const u of F[k].upcoming){const p=el("p",F[k].name+", from "+u.effective+": "+u.title+" ","warn");p.append(link(u.source));s.append(p)}
+ const g=$("bridge");g.replaceChildren(row("th",[["Framework"],["Group profit, USD","n"],["Allowance, GmbH EUR","n"],["Depreciation, Inc. USD","n"],["Depreciation, GmbH EUR","n"],["Currency in profit, Inc. USD","n"],["Currency in profit, GmbH EUR","n"]]));
+ for(const k in B.frameworks){const v=B.frameworks[k],i=v.entities.INC,e=v.entities.GMBH,q=el("button",F[k].name,"k");q.onclick=()=>{$("a").value=k;draw();scrollTo({top:0})};
+  const d=v.group_profit_difference_usd,r=row("td",[[q],[(d>0?"+":"")+money(d),"n"],[money(-e.allowance),"n"],[money(-i.depreciation),"n"],[money(-e.depreciation),"n"],[money(i.fx),"n"],[money(e.fx),"n"]]);
+  if(k===a||k===b)r.className="on";g.append(r)}}
+const V=D.vat.countries;Object.entries(V).sort((x,y)=>x[1].name.localeCompare(y[1].name)).forEach(([k,v])=>{const o=el("option",v.name);o.value=k;$("c").append(o)});$("c").value="CH";
+function vat(){const c=V[$("c").value],d=$("d").value,p=c.periods.find(p=>(p.from||"0000")<=d&&d<=(p.to||"9999")),o=$("vat");
+ o.textContent=p?(c.name+": standard "+p.standard+" %"+(p.reduced.length?", other rates "+p.reduced.map(x=>x+" %").join(", "):"")+". "):(c.name+": no rates in the table for this date. ");
+ if(c.note)o.append(c.note+". ");o.append("Last verified "+D.vat.verified_on+(c.check?" from "+c.check:"")+" ");o.append(link(c.source))}
+const w=$("watch");if(D.watch){w.append(el("p",D.watch.date+": "+D.watch.summary+"."));const u=el("ul");
+ D.watch.findings.forEach(f=>{const l=el("li",f.text+" ",f.severity==="INFO"?"":"warn");l.append(link(f.url));u.append(l)});w.append(u)}else w.append(el("p","Not run yet: python -m acctauto rules"));
+["a","b"].forEach(i=>$(i).onchange=draw);["c","d"].forEach(i=>$(i).oninput=vat);draw();vat();
+</script></html>

@@ -25,7 +25,7 @@ def ctx():
 def test_scorecard_every_planted_problem_caught_no_false_alarm(ctx):
     from acctauto.report import scorecard
     sc = scorecard(ctx[1], json.loads((OUT / "state.json").read_text()))
-    assert sc["caught"] == sc["planted"] == 27, [r for r in sc["rows"] if not r["caught"]]
+    assert sc["caught"] == sc["planted"] == 48, [r for r in sc["rows"] if not r["caught"]]
     assert sc["clean_drafted"] == sc["clean_invoices"] == 15
     assert sc["false_flags"] == []
 
@@ -75,6 +75,37 @@ def test_approval_guards(ctx, tmp_path):
         assert L.o.search_read("account.move", [["id", "=", mid]], ["state"])[0]["state"] == "draft"
     finally:
         L.o.x("account.move", "unlink", [mid])
+
+
+def test_close_rerun_is_idempotent(ctx):
+    """Mail, statements, depreciation, accruals, credit loss, reminders and group accounts: a second close books nothing."""
+    from acctauto import accruals, assets, consolidation, mail_intake, receivables, vendor_statements
+    L, audit = ctx
+    n, moves = len(audit.proposals(status=None)), L.o.x("account.move", "search_count", [])
+    assert "accepted" not in mail_intake.run(L, audit, "t")
+    vs = vendor_statements.run(L, audit, "t")
+    assets.depreciation(L, audit, "t")
+    acc = accruals.run(L, audit, "t", vs)
+    receivables.credit_loss(L, audit, "t")
+    receivables.dunning(L, audit, "t")
+    g = consolidation.prepare(L, audit, "t")
+    assert len(audit.proposals(status=None)) == n and L.o.x("account.move", "search_count", []) == moves
+    assert all(abs(acc[e]["left_to_accrue"]) < 0.005 for e in ("INC", "GMBH"))
+    assert abs(g["group_sums_to"]) < 0.05 and abs(g["cta"] - g["cta_proof"]) < 0.05
+
+
+def test_framework_switch_refused_during_a_close(ctx):
+    from acctauto.frameworks import use
+    with pytest.raises(SystemExit, match="refused"):
+        use("swiss_co", "Dana Controller", ctx[1])
+
+
+def test_reminder_refused_once_the_invoice_changed(ctx):
+    from acctauto.receivables import ageing, release_letter
+    L, _ = ctx
+    i = ageing(L, "GMBH")[0]
+    with pytest.raises(ValueError):
+        release_letter(L, "GMBH", {"items": [{"line": i["line"], "open_fc": i["open_fc"] + 1}]}, 0)
 
 
 def test_planted_file_exists():

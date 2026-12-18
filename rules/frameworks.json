@@ -1,0 +1,615 @@
+{
+ "approved_by": "Group Controller (demo)",
+ "approved_on": "2026-12-19",
+ "verified_on": "2026-12-19",
+ "note": "A short map of each framework for this demo, not professional advice. 'check' says how each rule was verified. All percentages, useful lives and low-value limits under 'params' are demo policy inputs: each company sets its own with its auditor.",
+ "frameworks": {
+  "ifrs": {
+   "name": "IFRS",
+   "region": "International (EU listed groups, 140+ jurisdictions; Singapore and Korea use versions close to it)",
+   "typical_use": "group accounts",
+   "rules": {
+    "revenue": {
+     "ref": "IFRS 15",
+     "text": "Revenue as the service is delivered: subscriptions paid upfront are a liability released by day.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "IFRS 9, simplified approach",
+     "text": "Lifetime expected credit loss on trade receivables; a provision matrix by age is allowed.",
+     "params": {
+      "method": "matrix",
+      "rates": {
+       "current": 0.5,
+       "1-30": 1.5,
+       "31-60": 5.0,
+       "61-90": 15.0,
+       ">90": 50.0
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fixed_assets": {
+     "ref": "IAS 16",
+     "text": "Cost less depreciation over the useful life, by significant part. Revaluation to fair value is allowed as a policy choice.",
+     "params": {
+      "method": "straight_line",
+      "low_value": 1000,
+      "life": {
+       "it": 3,
+       "furniture": 10
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "IAS 21",
+     "text": "Monetary items at the closing rate; unrealised gains and losses both in profit or loss.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "consolidation": {
+     "ref": "IFRS 10, IAS 21",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": [
+    {
+     "effective": "2027-01-01",
+     "title": "IFRS 18 replaces IAS 1: new income statement categories and management performance measures, comparatives restated",
+     "source": "https://www.ifrs.org/projects/completed-projects/2024/primary-financial-statements/"
+    },
+    {
+     "effective": "2027-01-01",
+     "title": "IFRS 19: reduced disclosures for eligible subsidiaries",
+     "source": "https://www.ifrs.org/issued-standards/list-of-standards/"
+    }
+   ]
+  },
+  "us_gaap": {
+   "name": "US GAAP",
+   "region": "United States",
+   "typical_use": "US companies and SEC registrants",
+   "rules": {
+    "revenue": {
+     "ref": "ASC 606",
+     "text": "Revenue as the service is delivered: subscriptions paid upfront are a liability released by day.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "ASC 326 (CECL)",
+     "text": "Lifetime expected credit loss. ASU 2025-05: for current receivables a company may assume today's conditions stay unchanged.",
+     "params": {
+      "method": "matrix",
+      "rates": {
+       "current": 0.5,
+       "1-30": 1.5,
+       "31-60": 5.0,
+       "61-90": 15.0,
+       ">90": 50.0
+      }
+     },
+     "source": "https://kpmg.com/us/en/frv/reference-library/2025/fasb-issues-asu-simplified-credit-loss-guidance.html",
+     "check": "web, several firms agree"
+    },
+    "fixed_assets": {
+     "ref": "ASC 360",
+     "text": "Cost less depreciation. No upward revaluation.",
+     "params": {
+      "method": "straight_line",
+      "low_value": 2500,
+      "life": {
+       "it": 3,
+       "furniture": 7
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "ASC 830",
+     "text": "Monetary items at the closing rate; unrealised gains and losses both in net income.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "consolidation": {
+     "ref": "ASC 810, ASC 830",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  },
+  "swiss_fer": {
+   "name": "Swiss GAAP FER",
+   "region": "Switzerland",
+   "typical_use": "true-and-fair accounts of Swiss groups and SMEs",
+   "rules": {
+    "revenue": {
+     "ref": "FER framework, FER 3",
+     "text": "Recognised when the service is delivered; upfront payments are deferred.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "FER 2",
+     "text": "Significant receivables valued one by one; a flat-rate allowance on the rest, based on the company's own loss experience (no hidden reserves).",
+     "params": {
+      "method": "specific_general",
+      "specific": {
+       ">90": 50.0
+      },
+      "general": 1.0
+     },
+     "source": "https://assets.kpmg.com/content/dam/kpmgsites/ch/pdf/kpmg-ch-en-fer-conversion-2024.pdf.coredownload.inline.pdf",
+     "check": "KPMG guide read"
+    },
+    "fixed_assets": {
+     "ref": "FER 18",
+     "text": "Cost less depreciation over the economic life.",
+     "params": {
+      "method": "straight_line",
+      "low_value": 1000,
+      "life": {
+       "it": 3,
+       "furniture": 8
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "FER 2, FER 30",
+     "text": "Monetary items at the closing rate; unrealised gains and losses in the result.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "consolidation": {
+     "ref": "FER 30 (revised, in force since 2024-01-01)",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  },
+  "swiss_co": {
+   "name": "Swiss Code of Obligations",
+   "region": "Switzerland",
+   "typical_use": "statutory accounts and tax basis of Swiss companies",
+   "rules": {
+    "revenue": {
+     "ref": "CO art. 958b",
+     "text": "Accrual basis: upfront payments are deferred income.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "CO art. 960 ff.; tax practice",
+     "text": "Prudence. A flat allowance accepted by the tax authorities without proof: usually 5 % domestic, 10 % foreign receivables (cantons differ).",
+     "params": {
+      "method": "flat_tax",
+      "domestic": 5.0,
+      "foreign": 10.0
+     },
+     "source": "https://pfeffersack.ch/lexikon/delkredere",
+     "check": "secondary source; check the canton"
+    },
+    "fixed_assets": {
+     "ref": "CO art. 960a; ESTV leaflet A 1995",
+     "text": "Accelerated depreciation accepted for tax: hardware 40 % and furniture 25 % of book value a year (half of that on cost). Can create hidden reserves.",
+     "params": {
+      "method": "declining",
+      "rates": {
+       "it": 40.0,
+       "furniture": 25.0
+      },
+      "low_value": 1000
+     },
+     "source": "https://www.sz.ch/public/upload/assets/58667/Merkblatt%20A_1995%20Gesch%C3%A4ftliche%20Betriebe.pdf",
+     "check": "tax leaflet read"
+    },
+    "fx": {
+     "ref": "CO, imparity principle",
+     "text": "Closing rate. Unrealised losses in the result; unrealised gains deferred, not shown as profit.",
+     "params": {
+      "gains": "deferred"
+     },
+     "source": "https://assets.kpmg.com/content/dam/kpmg/ch/pdf/kpmg-ch-swiss-accounting-law-financial-reporting-foreign-currencies.pdf",
+     "check": "KPMG guide read"
+    },
+    "consolidation": {
+     "ref": "CO art. 963 ff. (often done under FER or IFRS)",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  },
+  "hgb": {
+   "name": "German GAAP (HGB)",
+   "region": "Germany",
+   "typical_use": "statutory accounts of German companies",
+   "rules": {
+    "revenue": {
+     "ref": "§ 252 (1) no. 4-5, § 250 HGB",
+     "text": "Realisation principle: upfront payments are deferred income.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "§ 253 (4) HGB",
+     "text": "Doubtful receivables written down one by one, then a general allowance on the rest (often around 1 %).",
+     "params": {
+      "method": "specific_general",
+      "specific": {
+       ">90": 50.0
+      },
+      "general": 1.0
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fixed_assets": {
+     "ref": "§ 253 (3) HGB; § 6 (2) EStG",
+     "text": "Cost less scheduled depreciation. Items up to EUR 800 net may be expensed at once.",
+     "params": {
+      "method": "straight_line",
+      "low_value": 800,
+      "life": {
+       "it": 3,
+       "furniture": 13
+      }
+     },
+     "source": "https://www.gesetze-im-internet.de/hgb/__253.html",
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "§ 256a HGB",
+     "text": "Closing spot rate. For items due within one year, unrealised gains are also recognised; for longer ones only losses.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": "https://www.gesetze-im-internet.de/hgb/__256a.html",
+     "check": "statute read"
+    },
+    "consolidation": {
+     "ref": "§§ 290 ff., 308a HGB",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  },
+  "pcg": {
+   "name": "French GAAP (PCG)",
+   "region": "France",
+   "typical_use": "statutory accounts of French companies",
+   "rules": {
+    "revenue": {
+     "ref": "PCG, produits constatés d'avance",
+     "text": "Upfront payments are deferred income, released as the service is delivered.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "PCG, dépréciation des créances",
+     "text": "Allowance only on receivables that are individually doubtful, net of VAT. No general allowance.",
+     "params": {
+      "method": "specific_general",
+      "specific": {
+       ">90": 50.0
+      },
+      "general": 0.0
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fixed_assets": {
+     "ref": "PCG art. 214-11 ff.",
+     "text": "Cost less depreciation over the useful life; small items up to EUR 500 may be expensed (tax tolerance).",
+     "params": {
+      "method": "straight_line",
+      "low_value": 500,
+      "life": {
+       "it": 3,
+       "furniture": 10
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "PCG art. 420-5",
+     "text": "Closing rate. Unrealised gains stay on the balance sheet, outside profit; unrealised losses need a provision.",
+     "params": {
+      "gains": "deferred"
+     },
+     "source": "https://www.anc.gouv.fr/files/anc/files/1_Normes_fran%C3%A7aises/Plans%20comptables/2026/PCG--1er-janvier-2026.pdf",
+     "check": "2026 text read"
+    },
+    "consolidation": {
+     "ref": "Règlement ANC 2020-01",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  },
+  "frs102": {
+   "name": "UK GAAP (FRS 102)",
+   "region": "United Kingdom, Ireland",
+   "typical_use": "unlisted UK and Irish companies",
+   "rules": {
+    "revenue": {
+     "ref": "FRS 102 section 23 (five-step model since 2026-01-01)",
+     "text": "Revenue as the service is delivered: subscriptions paid upfront are a liability released by day.",
+     "params": {},
+     "source": "https://media.frc.org.uk/documents/FRS_102_Factsheet_9_-_Initial_application_of_Periodic_Review_2024_amendments.pdf",
+     "check": "FRC factsheet, web"
+    },
+    "receivables": {
+     "ref": "FRS 102 section 11",
+     "text": "Incurred loss: an allowance only when there is objective evidence of impairment.",
+     "params": {
+      "method": "specific_general",
+      "specific": {
+       ">90": 50.0
+      },
+      "general": 0.0
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fixed_assets": {
+     "ref": "FRS 102 section 17",
+     "text": "Cost less depreciation; revaluation allowed.",
+     "params": {
+      "method": "straight_line",
+      "low_value": 1000,
+      "life": {
+       "it": 3,
+       "furniture": 10
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "FRS 102 section 30",
+     "text": "Monetary items at the closing rate; both gains and losses in profit or loss.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "consolidation": {
+     "ref": "FRS 102 sections 9 and 30",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  },
+  "jgaap": {
+   "name": "Japanese GAAP",
+   "region": "Japan",
+   "typical_use": "Japanese companies",
+   "rules": {
+    "revenue": {
+     "ref": "ASBJ Statement No. 29",
+     "text": "Revenue as the service is delivered: subscriptions paid upfront are a liability released by day.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "ASBJ Statement No. 10",
+     "text": "Historical loss rate on normal receivables; doubtful ones assessed one by one.",
+     "params": {
+      "method": "specific_general",
+      "specific": {
+       ">90": 50.0
+      },
+      "general": 0.8
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fixed_assets": {
+     "ref": "Corporate accounting principles; tax lives",
+     "text": "Declining balance is common for equipment (200 % method: twice the straight-line rate).",
+     "params": {
+      "method": "declining_200",
+      "life": {
+       "it": 4,
+       "furniture": 15
+      },
+      "low_value": 600
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "Foreign currency transactions standard",
+     "text": "Monetary items at the closing rate; gains and losses both in profit or loss.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "consolidation": {
+     "ref": "ASBJ Statement No. 22",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": [
+    {
+     "effective": "2030-04-01",
+     "title": "ASBJ Statement No. 10 revised on 2026-10-16: expected credit loss model replaces historical loss rates (fiscal years beginning on or after this date)",
+     "source": "https://www.asb-j.jp/jp/wp-content/uploads/sites/4/ecl20261016_manual.pdf"
+    }
+   ]
+  },
+  "cas": {
+   "name": "Chinese standards (ASBE / CAS)",
+   "region": "China",
+   "typical_use": "Chinese companies",
+   "rules": {
+    "revenue": {
+     "ref": "CAS 14",
+     "text": "Revenue as the service is delivered: subscriptions paid upfront are a liability released by day.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "CAS 22",
+     "text": "Lifetime expected credit loss on trade receivables, close to IFRS 9.",
+     "params": {
+      "method": "matrix",
+      "rates": {
+       "current": 0.5,
+       "1-30": 1.5,
+       "31-60": 5.0,
+       "61-90": 15.0,
+       ">90": 50.0
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fixed_assets": {
+     "ref": "CAS 4",
+     "text": "Cost less depreciation. No revaluation model.",
+     "params": {
+      "method": "straight_line",
+      "low_value": 600,
+      "life": {
+       "it": 3,
+       "furniture": 5
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "CAS 19",
+     "text": "Monetary items at the closing rate; gains and losses both in profit or loss.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "consolidation": {
+     "ref": "CAS 33, CAS 19",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  },
+  "ind_as": {
+   "name": "Indian standards (Ind AS)",
+   "region": "India",
+   "typical_use": "listed and larger Indian companies",
+   "rules": {
+    "revenue": {
+     "ref": "Ind AS 115",
+     "text": "Revenue as the service is delivered: subscriptions paid upfront are a liability released by day.",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "receivables": {
+     "ref": "Ind AS 109",
+     "text": "Lifetime expected credit loss; a provision matrix is allowed.",
+     "params": {
+      "method": "matrix",
+      "rates": {
+       "current": 0.5,
+       "1-30": 1.5,
+       "31-60": 5.0,
+       "61-90": 15.0,
+       ">90": 50.0
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fixed_assets": {
+     "ref": "Ind AS 16",
+     "text": "Cost less depreciation by significant part; revaluation allowed.",
+     "params": {
+      "method": "straight_line",
+      "low_value": 100,
+      "life": {
+       "it": 3,
+       "furniture": 10
+      }
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "fx": {
+     "ref": "Ind AS 21",
+     "text": "Monetary items at the closing rate; gains and losses both in profit or loss.",
+     "params": {
+      "gains": "profit"
+     },
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    },
+    "consolidation": {
+     "ref": "Ind AS 110, Ind AS 21",
+     "text": "Balances, income and expenses between group companies are eliminated. Foreign company: balance sheet at the closing rate, income at the average rate, equity at historical rates, difference in equity (CTA).",
+     "params": {},
+     "source": null,
+     "check": "well-established rule, text not re-read for this demo"
+    }
+   },
+   "upcoming": []
+  }
+ }
+}

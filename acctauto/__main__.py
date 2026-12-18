@@ -1,11 +1,17 @@
 """acctauto CLI.
 
   seed                      build the synthetic group in a fresh Odoo database (+ input files)
-  run                       AP capture, bank import + matching, processor rec, revenue release, payment runs
+  run                       e-mail intake, AP capture, bank import + matching, processor rec, revenue release, payment runs
   proposals | exceptions    list the queue
   approve --by NAME --role ROLE [--all | ID ...] [--kind K]
   reject ID --by NAME --note TEXT
-  close                     FX revaluation, intercompany, TB checks, flux, checklist
+  close                     vendor statements, depreciation, accruals, FX, credit losses, reminders, intercompany,
+                            TB checks, flux, consolidation, checklist
+  frameworks                compare the accounting frameworks; `frameworks KEY` shows one
+  framework KEY --by NAME   switch the reporting framework (before a close starts)
+  vat COUNTRY [DATE]        VAT rates of a country on a date
+  rules                     read the official sources and report changed rates, laws and standards
+  rules --ack ID --by NAME  accept a changed law text as read
   report                    close pack (Markdown + HTML) and the scorecard against data/planted.json
   remind [--today DATE]     close checklist items due or overdue (for cron)
   mcp                       read-only MCP server (stdio) for an AI assistant
@@ -55,6 +61,9 @@ def cmd_run(a):
     L, audit = _ctx()
     rid = run_id()
     st = load_state()
+    from . import mail_intake
+    st["mail"] = mail_intake.run(L, audit, rid)
+    st.setdefault("mail_first", st["mail"])
     st["ap"] = AP(L, audit, rid).run()
     pending = {}
     for p in audit.proposals(status="proposed", kind="ap_bill"):
@@ -71,6 +80,7 @@ def cmd_run(a):
     save_state(st)
     audit.log("acctauto", "run", rid, {"ap": st["ap"], "bank": {k: {x: y for x, y in v.items() if x != "proof"} for k, v in st["bank"].items()}})
     print(f"run {rid}")
+    print(" mail:", st["mail"])
     print(" AP:", st["ap"])
     for k, v in st["bank"].items():
         print(f" bank {k}:", {x: y for x, y in v.items() if x != "proof"}, "proof diff", v["proof"]["difference"])
@@ -116,18 +126,36 @@ def cmd_close(a):
     L, audit = _ctx()
     rid = run_id()
     st = load_state()
+    from . import accruals, assets, consolidation, frameworks, receivables, vendor_statements
+    st["vendor_statements"] = vendor_statements.run(L, audit, rid)
+    st["depreciation"] = assets.depreciation(L, audit, rid)
+    st["accruals"] = accruals.run(L, audit, rid, st["vendor_statements"])
     st["fx"] = fx_revaluation(L, audit, rid)
+    st["credit_loss"] = receivables.credit_loss(L, audit, rid)
+    st["dunning"] = receivables.dunning(L, audit, rid)
     st["intercompany"] = intercompany(L, audit, rid)
     from . import processor
     from .monthend import revenue_release
     st["processor"] = processor.run(L, audit, rid)
     st["revenue"] = revenue_release(L, audit, rid, st["processor"])
+    st["consolidation"] = consolidation.prepare(L, audit, rid)
+    st["bridge"] = frameworks.bridge({e: v["items"] for e, v in st["credit_loss"].items()}, assets.register(), st["fx"])
+    st["framework"] = frameworks.active()
     st["tb"] = tb_checks(L, audit, rid, st)
     st["flux"] = flux(L, audit, rid)
     st["checklist"] = checklist(audit, st)
     save_state(st)
     for ent, v in st["fx"].items():
         print(f" FX {ent}: {len(v['items'])} items, net {v['net']:+,.2f}")
+    for x in st["vendor_statements"]:
+        print(f" statement {x['vendor']}: theirs {x['vendor_balance']:,.2f}, ours {x['our_balance']:,.2f}, explained {x['explained']:+,.2f}, unexplained {x['unexplained']:,.2f}")
+    for ent in ("INC", "GMBH"):
+        print(f" {ent}: depreciation {st['depreciation'][ent]['charge']:,.2f}, accruals {st['accruals'][ent]['total']:,.2f}, "
+              f"allowance {st['credit_loss'][ent]['required']:,.2f} (booked {st['credit_loss'][ent]['booked']:,.2f})")
+    d = st["dunning"]
+    print(f" reminders: {len(d['letters'])} letters, {len(d['held'])} held, {len(d['collections'])} for collection {d.get('note', '')}")
+    g = st["consolidation"]
+    print(f" group: {g.get('note') or g['pack'] + ', result Nov ' + format(g['result_month'], ',.2f') + ' USD, sums to ' + str(g['group_sums_to'])}")
     ic = st["intercompany"]
     print(f" IC: GmbH {ic['gmbh_receivable_eur']:,.2f} EUR vs Inc {ic['inc_payable_eur']:,.2f} EUR -> diff {ic['difference_eur']:+,.2f}")
     for c in st["tb"]:
@@ -144,6 +172,54 @@ def cmd_report(a):
     st["pack"] = True
     save_state(st)
     print(build(L, audit, st))
+
+
+def cmd_frameworks(a):
+    from .frameworks import active, load
+    f, st = load(), load_state()
+    if a.key:
+        if a.key not in f:
+            sys.exit(f"unknown framework. Choose from: {', '.join(f)}")
+        x = f[a.key]
+        print(f"{x['name']} ({x['region']}): {x['typical_use']}")
+        for t, r in x["rules"].items():
+            print(f"  {t:<14} {r['ref']}: {r['text']}")
+        for u in x["upcoming"]:
+            print(f"  from {u['effective']}: {u['title']}")
+        return
+    b = (st.get("bridge") or {}).get("frameworks", {})
+    print(f"{'key':<11}{'framework':<30}{'result vs reporting framework, USD':>36}")
+    for k, x in f.items():
+        d = f"{b[k]['group_profit_difference_usd']:+,.2f}" if k in b else "run close first"
+        print(f"{k:<11}{x['name']:<30}{d:>36}{'  <- reporting' if k == active() else ''}")
+
+
+def cmd_rules(a):
+    from .audit import Audit
+    from .rulewatch import acknowledge, run
+    if a.ack:
+        if not a.by:
+            sys.exit("--ack needs --by NAME")
+        print(acknowledge(a.ack, a.by, Audit()))
+        return
+    r = run(Audit(), run_id())
+    st = load_state()
+    st["rulewatch"] = r
+    save_state(st)
+    for f in r["findings"]:
+        if f["severity"] != "INFO" or a.all:
+            print(f"{f['severity']:<5}{f['text']} {f['url']}")
+    print(f"{r['summary']}, {len(r['findings'])} findings, digest: {r['digest']}")
+
+
+def cmd_vat(a):
+    from datetime import date
+    from .vat import period, table
+    on = date.fromisoformat(a.date) if a.date else date.today()
+    c, p = table().get(a.country.upper()), period(a.country.upper(), on)
+    if not p:
+        sys.exit(f"no rates for {a.country} on {on}. Countries: {', '.join(table())}")
+    print(f"{c['name']} on {on}: standard {p['standard']:g} %, other rates {', '.join(f'{x:g} %' for x in p['reduced']) or '-'} (source: {c['source']}{', ' + c['check'] if 'check' in c else ''})")
 
 
 def cmd_remind(a):
@@ -180,6 +256,18 @@ def main():
     s = sub.add_parser("remind")
     s.add_argument("--today")
     sub.add_parser("mcp")
+    s = sub.add_parser("frameworks")
+    s.add_argument("key", nargs="?")
+    s = sub.add_parser("framework")
+    s.add_argument("key")
+    s.add_argument("--by", required=True)
+    s = sub.add_parser("vat")
+    s.add_argument("country")
+    s.add_argument("date", nargs="?")
+    s = sub.add_parser("rules")
+    s.add_argument("--all", action="store_true")
+    s.add_argument("--ack", metavar="SOURCE")
+    s.add_argument("--by")
     a = ap.parse_args()
     if a.cmd == "seed":
         from .seed import main as m
@@ -198,6 +286,16 @@ def main():
         cmd_report(a)
     elif a.cmd == "remind":
         cmd_remind(a)
+    elif a.cmd == "frameworks":
+        cmd_frameworks(a)
+    elif a.cmd == "framework":
+        from .audit import Audit
+        from .frameworks import use
+        print(use(a.key, a.by, Audit()))
+    elif a.cmd == "vat":
+        cmd_vat(a)
+    elif a.cmd == "rules":
+        cmd_rules(a)
     elif a.cmd == "mcp":
         from .mcp_server import main as m
         m()

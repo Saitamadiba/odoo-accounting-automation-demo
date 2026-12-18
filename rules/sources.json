@@ -1,0 +1,195 @@
+[
+ {
+  "id": "eu_vat",
+  "name": "EU: VAT rates of the 27 member states",
+  "kind": "eu_vat_table",
+  "url": "https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm",
+  "covers": [
+   "vat"
+  ]
+ },
+ {
+  "id": "uk_vat",
+  "name": "UK: VAT rates (GOV.UK)",
+  "kind": "vat_page",
+  "country": "GB",
+  "url": "https://www.gov.uk/api/content/vat-rates",
+  "covers": [
+   "vat"
+  ]
+ },
+ {
+  "id": "ch_vat",
+  "name": "Switzerland: VAT rates (FTA)",
+  "kind": "vat_page",
+  "country": "CH",
+  "url": "https://www.estv.admin.ch/en/vat-rates-switzerland",
+  "covers": [
+   "vat"
+  ]
+ },
+ {
+  "id": "sg_gst",
+  "name": "Singapore: GST rate (IRAS)",
+  "kind": "vat_page",
+  "country": "SG",
+  "url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates",
+  "covers": [
+   "vat"
+  ]
+ },
+ {
+  "id": "jp_ct",
+  "name": "Japan: consumption tax (JETRO)",
+  "kind": "vat_page",
+  "country": "JP",
+  "url": "https://www.jetro.go.jp/en/invest/setting_up/section3/page6.html",
+  "covers": [
+   "vat"
+  ]
+ },
+ {
+  "id": "de_ustg12",
+  "name": "Germany: § 12 UStG (VAT rates)",
+  "kind": "law_text",
+  "url": "https://www.gesetze-im-internet.de/ustg_1980/__12.html",
+  "covers": [
+   "vat"
+  ]
+ },
+ {
+  "id": "de_hgb253",
+  "name": "Germany: § 253 HGB (valuation)",
+  "kind": "law_text",
+  "url": "https://www.gesetze-im-internet.de/hgb/__253.html",
+  "covers": [
+   "hgb"
+  ]
+ },
+ {
+  "id": "de_hgb256a",
+  "name": "Germany: § 256a HGB (currency)",
+  "kind": "law_text",
+  "url": "https://www.gesetze-im-internet.de/hgb/__256a.html",
+  "covers": [
+   "hgb"
+  ]
+ },
+ {
+  "id": "ifrs_news",
+  "name": "IFRS Foundation: news (sitemap)",
+  "kind": "sitemap",
+  "url": "https://www.ifrs.org/sitemap.xml",
+  "covers": [
+   "ifrs",
+   "cas",
+   "ind_as"
+  ],
+  "match": "/news-and-events/(news|updates)/20\\d\\d/",
+  "why": "the news page itself is filled in by script, so it would always look unchanged"
+ },
+ {
+  "id": "efrag",
+  "name": "EFRAG: EU endorsement advice",
+  "kind": "news_page",
+  "url": "https://www.efrag.org/en",
+  "covers": [
+   "ifrs"
+  ]
+ },
+ {
+  "id": "fer_news",
+  "name": "Swiss GAAP FER: news (German page)",
+  "kind": "news_page",
+  "url": "https://www.fer.ch/ueber-uns/news/",
+  "covers": [
+   "swiss_fer"
+  ],
+  "why": "the English page stops in 2023"
+ },
+ {
+  "id": "frc_news",
+  "name": "UK FRC: news",
+  "kind": "news_page",
+  "url": "https://www.frc.org.uk/news-and-events/news/",
+  "covers": [
+   "frs102"
+  ]
+ },
+ {
+  "id": "anc",
+  "name": "France ANC: accounting rules",
+  "kind": "news_page",
+  "url": "https://www.anc.gouv.fr/",
+  "covers": [
+   "pcg"
+  ]
+ },
+ {
+  "id": "asbj",
+  "name": "Japan ASBJ (Japanese page)",
+  "kind": "news_page",
+  "url": "https://www.asb-j.jp/jp/",
+  "covers": [
+   "jgaap"
+  ],
+  "why": "the English page leaves out new standards"
+ },
+ {
+  "id": "cn_mof",
+  "name": "China Ministry of Finance, accounting department",
+  "kind": "news_page",
+  "url": "https://kjs.mof.gov.cn/",
+  "covers": [
+   "cas"
+  ]
+ },
+ {
+  "id": "in_gst",
+  "name": "India GST Council",
+  "kind": "news_page",
+  "url": "https://gstcouncil.gov.in/",
+  "covers": [
+   "vat"
+  ]
+ },
+ {
+  "id": "us_fedreg",
+  "name": "US Federal Register: SEC accounting rules",
+  "kind": "federal_register",
+  "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=securities-and-exchange-commission&conditions%5Bterm%5D=accounting+standards&conditions%5Btype%5D%5B%5D=RULE&order=newest&per_page=20",
+  "covers": [
+   "us_gaap"
+  ]
+ },
+ {
+  "id": "fasb",
+  "name": "US FASB: Accounting Standards Updates",
+  "kind": "manual",
+  "url": "https://www.fasb.org/standards/accounting-standards-updates",
+  "covers": [
+   "us_gaap"
+  ],
+  "why": "the site refuses automated access; we respect that"
+ },
+ {
+  "id": "ch_co",
+  "name": "Swiss Code of Obligations (Fedlex)",
+  "kind": "manual",
+  "url": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de",
+  "covers": [
+   "swiss_co"
+  ],
+  "why": "the text is loaded by script, so a page check would see nothing change"
+ },
+ {
+  "id": "in_mca",
+  "name": "India MCA: Ind AS",
+  "kind": "manual",
+  "url": "https://www.mca.gov.in/",
+  "covers": [
+   "ind_as"
+  ],
+  "why": "the site refuses automated access; we respect that"
+ }
+]

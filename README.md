@@ -9,20 +9,27 @@ The group is synthetic: **Demo Group Inc.** (USD, Odoo's generic chart; sells ap
 through a payment processor) and **Demo Group GmbH** (EUR, German SKR03 chart; development and
 licences, invoices Inc. for its services). Every company, person, invoice and bank account is fictional.
 
-## Results (November 2026 close, one laptop, about a minute including building the database)
+## Results (November 2026 close, one laptop, about 90 seconds including building the database)
 
 | area | input | done by the automation | left for a person |
 |---|---|---|---|
-| Accounts payable | 25 vendor PDFs (German and English layouts, 3 currencies) | 15 draft bills with PO link or coding, approval route by amount | 10, each with the reason |
+| E-mail intake | 34 mails | 30 accepted, attachments filed | 4 stopped: imitated sender, forged sender, program named .pdf, download link |
+| Accounts payable | 26 vendor PDFs (German and English layouts, 3 currencies, 2 scans) | 16 draft bills with PO link or coding, approval route by amount; one scan read by a local model | 10, each with the reason |
 | Bank, 2 companies | 29 statement lines, EUR and USD | imported, 22 matches proposed (by reference, by payer IBAN + amount, many-to-one, bank-charge write-off, payouts) | 7 |
 | Payment processor | 57,256 balance transactions, 13 weekly payouts | each payout proved by its transactions, matched to the bank, clearing account tied to the processor balance | 2 |
+| Vendor statements | 4 statements | every difference traced to a line: not received, held, amount differs | 3 lines |
+| Accruals | receipts, statements, held invoices, contracts | 7 accruals, reversed on 1 December | 2 invoices too doubtful to accrue |
+| Depreciation | asset register | charge per asset, register proved against the ledger | 1 asset missing from the register |
+| Credit losses | open receivables by age | allowance on amounts net of VAT, draft entry | - |
+| Customer reminders | 5 overdue customers | 2 letters written; 2 customers held because their payment is already in the bank | 1 collection decision |
 | Revenue (IFRS 15) | 54,409 subscription orders (17,901 in November) | daily deferral schedule, refunds and chargebacks, roll-forward, draft release entry 290,833.94 USD | the tie-out difference |
 | FX (IAS 21) | open foreign-currency balances in both companies | revaluation at the closing rate, draft entry, automatic reversal on 1 December | - |
 | Intercompany | GmbH receivable vs Inc. payable | matched invoice by invoice in EUR, USD view for consolidation | 2 differences |
-| Close | trial balance, bank proof, suspense, drafts, flux | 15 checks, flux with draft commentary, close checklist with workday deadlines, close pack | 3 flux reviews |
+| Group accounts | both trial balances | translation, elimination of agreed balances, translation difference proved from the rates | marked DRAFT while the 2 differences are open |
+| Close | trial balance, bank proof, suspense, drafts, flux | 25 checks, flux with draft commentary, close checklist with workday deadlines, close pack | 4 flux reviews |
 
-**Scorecard.** The seed plants 27 problems and records them in `data/planted.json`:
-**27 / 27 caught**, the **15 / 15** clean invoices drafted without a flag, **0 false alarms**
+**Scorecard.** The seed plants 48 cases (problems, and traps where the right answer is to do nothing) and records them in `data/planted.json`:
+**48 / 48 handled**, the **15 / 15** clean invoices drafted without a flag, **0 false alarms**
 (`tests/test_integration.py` asserts all three). The close pack is in `out/close_pack_2026-11.html`.
 
 | planted problem | how it is caught |
@@ -31,7 +38,9 @@ licences, invoices Inc. for its services). Every company, person, invoice and ba
 | net + VAT ≠ total; 16 % VAT on a German invoice | arithmetic within 0.02; VAT rate allowed for the company and the vendor's country |
 | unknown vendor; **bank details changed** on a real vendor's invoice | vendor master by VAT ID then exact name; IBAN must equal the master: **hold, call back on the number in the master file** (payment fraud) |
 | price 8 % above the PO; 10 chairs billed, 6 received; invoice in EUR on a GBP PO | 2-way price (2 % tolerance), 3-way quantity (received − already billed), PO currency |
-| scanned invoice with no text layer | never guessed: manual queue, or Claude reads the image (below) |
+| readable scan; unreadable scan | two independent local readers must agree (below); if they do not, a person reads it |
+| reminder due to a customer who has paid | the open bank exception naming the customer blocks the letter |
+| invoice on the vendor's statement that never arrived | reported, and accrued so that the cost is in November |
 | partial payment, overpayment, second payment of a paid invoice, unknown payer, two open items of the same amount and no reference | reasons and next step stated; nothing is matched on a guess |
 | chargeback in the processor export but not in the ledger; payout short by 5.00 in the bank; deposit from an unknown sender; payout in transit at month end | day-by-day comparison of ledger settlements with the export; the in-transit payout is a reconciling item, not an error |
 | contract liability in the ledger 13.01 above the IFRS 15 schedule | tie-out, explained automatically by the unbooked chargeback above |
@@ -72,23 +81,68 @@ licences, invoices Inc. for its services). Every company, person, invoice and ba
 
 - **Built with Claude Code**, steered by the rules in `CLAUDE.md` (never post, fail closed, test
   every control on planted data before trusting it).
-- **Reading scans (optional).** `ACCTAUTO_LLM=1` lets Claude (`claude-opus-5-5`, structured output)
-  read an invoice that has no text layer. The model only fills a fixed schema; its output goes
-  through the same validation as the parser's, and the proposal says "AI-extracted: compare with
-  the image". Credentials: `ant auth login`, or `ANTHROPIC_API_KEY`. Matching, posting and the
-  accounting rules are deterministic code, never the model.
+- **Scans: local by default, see the next section.** `ACCTAUTO_SCAN=claude` sends the image to Claude
+  (`claude-opus-5-5`, structured output) instead. This path is tested with a fake client only, not yet
+  against the live API. Matching, posting and the accounting rules are deterministic code, never a model.
 - **Read-only MCP server** (`python -m acctauto mcp`): an assistant can read the checklist, the
   exceptions, a proposal's full history, account balances and the revenue roll-forward, and explain
   them. It has no tool that posts or approves. `claude mcp add acctauto -- .venv/bin/python -m acctauto mcp`
 
+## Invoice scans that never leave the machine
+
+For a company that puts privacy first, no invoice goes to an outside API. `ACCTAUTO_SCAN=local` is the default:
+
+1. A vision model (`qwen2.5vl:7b` in Ollama) fills a fixed schema from the image, about 40 seconds a page.
+2. Tesseract reads the same page. Every key value must appear whole in its text, otherwise the invoice goes to a person.
+3. The bank account is taken from the OCR text and must pass the IBAN checksum, then equal the vendor master.
+
+Any Ollama address that is not on this machine is refused. In testing, the model invented a complete
+invoice (amounts, PO, bank account) from a badly degraded scan: step 2 rejected it. One model alone is not a control.
+`ACCTAUTO_SCAN=off` sends every scan to a person, and so does a machine without Ollama.
+
+## Accounting frameworks
+
+IFRS, US GAAP, Swiss GAAP FER, Swiss Code of Obligations, German HGB, French PCG, UK FRS 102, Japanese GAAP,
+Chinese standards and Ind AS. Rules, references and demo rates are data in `rules/frameworks.json`.
+
+- `python -m acctauto frameworks` compares the result of this close under all ten; `frameworks hgb` shows one.
+- `out/frameworks.html` is the same as a page: pick one, compare two, look up VAT by country and date.
+- `python -m acctauto framework swiss_co --by "Name"` changes the reporting framework. It drives the currency, credit loss
+  and depreciation entries, needs a named person, and is refused once such entries exist for the period.
+
+**Limits.** The comparison covers credit losses, depreciation and unrealised currency results. Revenue and consolidation
+use one method for all ten, and differences such as leases, goodwill or inventories are not modelled.
+Opening balances are not restated. Loss rates and useful lives are demo inputs. Each rule says how it was checked;
+most are well-established rules whose text was not re-read. This is not professional advice: confirm it with your auditor.
+
+## Rule watcher
+
+`python -m acctauto rules` reads official websites and compares them with the rule files:
+
+- **VAT**: the EU table for 27 countries, and the tax authority pages of Switzerland, the UK, Singapore and Japan. Rates carry
+  start and end dates, so an invoice is checked with the rates of its own date.
+- **Laws and standards**: the text of a law (any changed word is shown), news of the standard setters, and rules
+  already decided that come into force within 400 days.
+- **It never changes a rule.** A person updates the file. A changed law stays open until `rules --ack ID --by NAME`.
+- **Silence is checked too.** A page that is down, empty or without recent news is reported. FASB and the Indian ministry
+  refuse automated access and the Swiss law site loads by script: they are listed as monthly manual checks, not worked around.
+
+Cron, every Monday: `0 7 * * 1 cd /path && .venv/bin/python -m acctauto rules`
+
+## E-mail intake
+
+Set `ACCTAUTO_IMAP_HOST`, `ACCTAUTO_IMAP_USER` and `ACCTAUTO_IMAP_PASSWORD` to read a real mailbox (read-only, tested with a fake
+server only); without them the demo reads `data/mail`. Sender checks are trusted only from the company's own mail server.
+Links are never opened. Reminder letters are written to `out/outbox` after approval; nothing is sent.
+
 ## Run it
 
-Needs Docker and Python 3.12. Odoo listens on 127.0.0.1 only.
+Needs Docker and Python 3.12. For scans: Tesseract, Poppler and Ollama with `ollama pull qwen2.5vl:7b` (6 GB), all optional. Odoo listens on 127.0.0.1 only.
 
 ```bash
 docker compose up -d
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-./scripts/demo.sh                 # fresh database -> seed -> run -> approve -> run -> close -> report
+./scripts/demo.sh                 # fresh database -> seed -> run -> approve -> run -> close -> approve -> close -> report
 .venv/bin/python -m pytest -q tests
 open http://127.0.0.1:8069        # admin / admin: look at the drafts, the reconciliations, the entries
 ```
@@ -103,7 +157,11 @@ and `0 9 * * 1-5 cd /path && .venv/bin/python -m acctauto remind`.
 | file | what it does |
 |---|---|
 | `acctauto/seed.py` | builds the group in Odoo (companies, charts, rates, vendors, POs, Sept-Oct history) and the November inputs, with the answer key |
-| `acctauto/extract.py`, `llm.py` | PDF → fields: deterministic parser; optional Claude extraction for scans |
+| `acctauto/mail_intake.py` | mailbox or folder → inbox, with sender and attachment checks |
+| `acctauto/extract.py`, `local_scan.py`, `llm.py` | PDF → fields: deterministic parser; scans by two local readers, or Claude |
+| `acctauto/vendor_statements.py`, `accruals.py`, `assets.py`, `receivables.py` | statements, accruals, depreciation, credit losses and reminders |
+| `acctauto/consolidation.py` | translation, eliminations, proof of the translation difference |
+| `acctauto/frameworks.py`, `vat.py`, `rulewatch.py`, `explorer.py`, `rules/` | frameworks and VAT as data, rule watcher, comparison page |
 | `acctauto/ap.py` | AP controls, draft bills, payment run |
 | `acctauto/cash.py` | statement import with opening-balance proof, matching passes |
 | `acctauto/processor.py` | processor reconciliation in three steps |
@@ -113,11 +171,10 @@ and `0 9 * * 1-5 cd /path && .venv/bin/python -m acctauto remind`.
 
 ## Not built (yet), stated plainly
 
-Email intake (the inbox is a folder), vendor statement reconciliation, invoice generation and
-dunning, the ECL provision, accruals and prepayments, depreciation, the consolidation itself
-(intercompany differences and the USD view are prepared, not eliminated), e-invoicing formats and
-multi-jurisdiction VAT rules. With a real ERP the same design applies: deterministic rules, drafts,
-an approval gate, and checks that prove the ledger against an outside source.
+Sending the reminder letters, customer invoice generation, prepayments, e-invoicing formats (XRechnung, Peppol), VAT returns,
+leases, deferred tax, restatement of opening balances when the framework changes, and consolidation beyond two fully
+owned companies. With a real ERP the same design applies: deterministic rules, drafts, an approval gate, and checks
+that prove the ledger against an outside source.
 
 ## Licence
 

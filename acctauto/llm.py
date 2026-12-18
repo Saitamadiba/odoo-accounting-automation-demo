@@ -1,6 +1,6 @@
 """Optional: let Claude read an invoice that has no text layer (a scan or a photo).
 
-Off by default. Enable with ACCTAUTO_LLM=1 and Claude API credentials (`ant auth login`, or
+Off by default (scans are read locally). Enable with ACCTAUTO_SCAN=claude and Claude API credentials (`ant auth login`, or
 ANTHROPIC_API_KEY). The model only extracts fields into a fixed schema; it never decides
 anything. Its output is validated exactly like the deterministic parser's, and the resulting
 proposal is labelled as AI-extracted so the approver compares it with the image.
