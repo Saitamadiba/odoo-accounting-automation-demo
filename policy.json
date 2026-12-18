@@ -1,0 +1,22 @@
+{
+  "version": "2026-11",
+  "framework": "IFRS (demo policy, synthetic group)",
+  "signed_off_by": "Group Controller (demo)",
+  "signed_off_on": "2026-11-02",
+  "revenue": {
+    "standard": "IFRS 15",
+    "pattern": "straight-line by day over the subscription period",
+    "principal": true,
+    "principal_note": "the group controls the service, so revenue is gross and processor fees are an expense",
+    "full_refund_window_days": 14,
+    "refund_treatment": "a refund lowers the transaction price: revenue already recognised on the refunded part is reversed",
+    "fx": "contract liability is non-monetary: kept at the USD amount on the payment date (IAS 21.23, IFRIC 22), never revalued"
+  },
+  "fx_revaluation": {
+    "standard": "IAS 21",
+    "scope": "open receivables and payables in a currency other than the entity's own",
+    "rate": "closing rate on the close date",
+    "reversal": "reversed on the first day of the next period"
+  },
+  "posting": "the automation creates drafts and proposals only; a named person approves; the preparer can never approve"
+}
