@@ -15,15 +15,17 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import random
+import secrets
 import shutil
 from datetime import date, timedelta
 from email.message import EmailMessage
 from email.utils import formataddr
 
-from .config import DATA, ENTITIES, HISTORY_START, INBOX, MAIL, VENDOR_STATEMENTS, usd_per
+from .config import BOT_LOGIN, DATA, DEMO_USERS, ENTITIES, HISTORY_START, INBOX, MAIL, VENDOR_STATEMENTS, usd_per
 from .ledger import Ledger, currency_id
-from .odoo import Odoo
+from .odoo import Odoo, OdooError
 from .pdfgen import write_invoice
 from .revenue import Order, month_rollforward
 
@@ -74,13 +76,94 @@ ASSETS = [  # contributed by the shareholders on 2026-09-01: id, entity, name, c
     ("A-001", "INC", "Laptops (10)", "it", 18990.0), ("A-002", "INC", "Meeting room furniture", "furniture", 6000.0),
     ("A-101", "GMBH", "Test devices and servers", "it", 14400.0), ("A-102", "GMBH", "Office furniture", "furniture", 7800.0),
     ("A-103", "GMBH", "Conference phone", "it", 850.0)]
+USERS = [(BOT_LOGIN, "acctauto", "group_preparer"), ("ap.lead@demo-group.example", "Demo AP Lead", "group_ap_lead"),
+         ("finance.manager@demo-group.example", "Demo Finance Manager", "group_finance_manager"),
+         ("cfo@demo-group.example", "Demo CFO", "group_cfo"), ("controller@demo-group.example", "Demo Controller", "group_controller")]
 IC_PARTNER = {"INC": "Demo Group GmbH (intercompany)", "GMBH": "Demo Group Inc. (intercompany)"}
+
+
+class SeedLedger(Ledger):
+    """Posts the synthetic history, as the administrator. The automation itself never uses this class."""
+
+    def post(self, key: str, move_id: int):
+        self.o.x("account.move", "action_post", [move_id], context=self.ctx(key))
+
+    def entry(self, key, date, ref, lines, post=False, journal=None) -> int:
+        mid = super().entry(key, date, ref, lines, journal)
+        if post:
+            self.post(key, mid)
+        return mid
+
+    def statement_line(self, key: str, date: str, ref: str, amount: float, partner=None,
+                       foreign=None, amount_currency=None, import_id=None, account_number=None, partner_name=None) -> int:
+        vals = {"journal_id": self.journal(key, "bank"), "date": date, "payment_ref": ref,
+                "amount": round(amount, 2)}
+        if partner:
+            vals["partner_id"] = partner
+        if foreign:
+            vals["foreign_currency_id"] = self.currency(foreign)
+            vals["amount_currency"] = round(amount_currency, 2)
+        if import_id:
+            vals["ref"] = import_id            # the bank's own line id: imports are idempotent on it
+        if account_number:
+            vals["account_number"] = account_number
+        if partner_name:
+            vals["partner_name"] = partner_name
+        return self.o.create("account.bank.statement.line", vals, company=self.company(key))
+
+    def _suspense_line(self, key: str, st_id: int) -> dict:
+        st = self.o.search_read("account.bank.statement.line", [["id", "=", st_id]], ["move_id"],
+                                company=self.company(key))[0]
+        susp = self.suspense_account(key)
+        rows = self.o.search_read("account.move.line", [["move_id", "=", st["move_id"][0]],
+                                                        ["account_id", "=", susp]],
+                                  ["id", "balance"], company=self.company(key))
+        if len(rows) != 1:
+            raise OdooError(f"statement line {st_id}: expected one open suspense line, found {len(rows)}")
+        return rows[0]
+
+    def settle(self, key: str, st_id: int, account: int, partner=None, reconcile_with=(),
+               writeoff=None) -> None:
+        """Move a statement line's suspense side to `account` and reconcile it with open items.
+
+        writeoff: (account_id, amount, label) for a small difference agreed by the approver,
+        booked as a separate entry and reconciled with the same open items.
+        """
+        cid = self.company(key)
+        line = self._suspense_line(key, st_id)
+        vals = {"account_id": account}
+        if partner:
+            vals["partner_id"] = partner
+        self.o.x("account.move.line", "write", [line["id"]], vals, context=self.ctx(key))
+        if reconcile_with:
+            self.o.x("account.move.line", "reconcile", [line["id"], *reconcile_with], context=self.ctx(key))
+        if writeoff:
+            wacc, amt, label = writeoff
+            open_line = self.o.search_read("account.move.line", [["id", "in", list(reconcile_with)]],
+                                           ["date", "amount_residual", "account_id"], company=cid)
+            residual = sum(r["amount_residual"] for r in open_line)
+            if abs(abs(residual) - abs(amt)) > 0.005:
+                raise OdooError(f"write-off {amt} does not equal the residual {residual}: refused")
+            dr_cr = ({"debit": abs(amt)}, {"credit": abs(amt)}) if residual > 0 else ({"credit": abs(amt)}, {"debit": abs(amt)})
+            mid = self.entry(key, self._st_date(key, st_id), label, [
+                {"account": wacc, **dr_cr[0], "name": label},
+                {"account": account, "partner": partner, **dr_cr[1], "name": label}], post=True)
+            wl = self.o.search_read("account.move.line", [["move_id", "=", mid], ["account_id", "=", account]],
+                                    ["id"], company=cid)[0]["id"]
+            still_open = [r for r in self.o.search_read("account.move.line", [["id", "in", list(reconcile_with)]],
+                                                        ["id", "amount_residual"], company=cid)
+                          if abs(r["amount_residual"]) > 0.005]
+            self.o.x("account.move.line", "reconcile", [wl, *[r["id"] for r in still_open]], context=self.ctx(key))
+
+    def _st_date(self, key, st_id) -> str:
+        return self.o.search_read("account.bank.statement.line", [["id", "=", st_id]], ["date"],
+                                  company=self.company(key))[0]["date"]
 
 
 class Seeder:
     def __init__(self):
-        self.o = Odoo()
-        self.L = Ledger(self.o)
+        self.o = Odoo(user="admin", password=os.environ.get("ODOO_ADMIN_PASSWORD", "admin"))
+        self.L = SeedLedger(self.o)
         self.rng = random.Random(SEED)
         self.partner: dict[str, int] = {}
         self.tax: dict[tuple[str, str], int] = {}
@@ -128,6 +211,20 @@ class Seeder:
             cid = self.L.company(key)
             for t in o.search_read("account.tax", [["company_id", "=", cid]], ["name", "type_tax_use"], company=cid):
                 self.tax.setdefault((key, f"{t['type_tax_use']}:{t['name']}"), t["id"])
+
+    def users(self):
+        """The bot and four people, each with one role and a random password. In the demo the passwords share this laptop;
+        in real use each person keeps their own, and the bot's machine holds only the bot's."""
+        def group(name):
+            return self.o.one("ir.model.data", [["module", "=", "acctauto_guard"], ["name", "=", name]], ["res_id"])["res_id"]
+        companies, pw = [self.L.company(k) for k in ENTITIES], {}
+        for login, name, grp in USERS:
+            pw[login] = secrets.token_urlsafe(18)
+            self.o.create("res.users", {"name": name, "login": login, "email": login if "@" in login else f"{login}@demo-group.example", "password": pw[login], "groups_id": [(6, 0, [group(grp)])],
+                                        "company_ids": [(6, 0, companies)], "company_id": companies[0]})
+        DEMO_USERS.unlink(missing_ok=True)
+        with os.fdopen(os.open(DEMO_USERS, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+            json.dump(pw, f, indent=1)
 
     def country(self, code):
         return self.o.one("res.country", [["code", "=", code]])["id"]
@@ -724,6 +821,7 @@ class Seeder:
     def run(self):
         DATA.mkdir(exist_ok=True)
         self.setup()
+        self.users()
         self.partners()
         self.history()
         self.subscriptions()

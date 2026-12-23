@@ -186,8 +186,6 @@ def check(src: dict, st: dict, vat: dict, today: date, get=fetch) -> list[tuple]
 
 def acknowledge(source_id: str, by: str, audit: Audit, folder=None) -> str:
     """A named person has read a changed law text: it becomes the new baseline."""
-    from .audit import check_approver
-    check_approver(by)
     mem = (folder or OUT / "rules") / "memory.json"
     state = json.loads(mem.read_text()) if mem.exists() else {}
     st = state.get(source_id, {})

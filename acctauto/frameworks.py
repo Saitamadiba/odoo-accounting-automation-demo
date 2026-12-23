@@ -9,15 +9,13 @@ from __future__ import annotations
 import json
 from datetime import date
 
-from .config import CLOSE_DATE, ENTITIES, POLICY_FILE, RULES, convert, load_policy
+from .config import CLOSE_DATE, ENTITIES, POLICY_FILE, RULES, convert, load_policy, policy_sha256
 
 BUCKETS = [("current", 0), ("1-30", 30), ("31-60", 60), ("61-90", 90), (">90", 10**9)]
 
 
 def load() -> dict:
     d = json.loads((RULES / "frameworks.json").read_text())
-    if not d.get("approved_by"):
-        raise SystemExit("rules/frameworks.json is not approved by a controller: refusing to run")
     return d["frameworks"]
 
 
@@ -107,10 +105,10 @@ def bridge(receivables: dict, assets: list[dict], fx: dict) -> dict:
     return {"reporting": base_key, "frameworks": out}
 
 
-def use(key: str, by: str, audit) -> str:
+def use(key: str, who, audit) -> str:
     """Switch the reporting framework. Only before this period's framework-dependent entries exist."""
-    from .audit import check_approver
-    check_approver(by)
+    if not who.controller:
+        raise PermissionError(f"only a controller can change the reporting framework: {who} is not one")
     if key not in load():
         raise SystemExit(f"unknown framework '{key}'. Choose from: {', '.join(load())}")
     busy = [f"P-{r['id']}" for r in audit.proposals() if r["status"] in ("proposed", "approved")
@@ -119,7 +117,8 @@ def use(key: str, by: str, audit) -> str:
         raise SystemExit(f"refused: {', '.join(busy)} were already prepared under '{active()}' for this period. "
                          f"Switch before a close starts; `frameworks` compares all of them without switching.")
     old, p = active(), json.loads(POLICY_FILE.read_text())
-    p.update(framework=key, signed_off_by=by, signed_off_on=date.today().isoformat())
+    p["framework"] = key
     POLICY_FILE.write_text(json.dumps(p, indent=2, ensure_ascii=False) + "\n")
-    audit.log(by, "framework", key, f"reporting framework changed from {old} to {key}")
-    return f"reporting framework is now {load()[key]['name']}, signed by {by}. Opening balances need a one-off restatement: the tie-out checks will show it."
+    who.o.gate("approve_policy", policy_sha256(), p["version"])     # if this fails, the new file stays unapproved and nothing runs
+    audit.log(str(who), "framework", key, f"reporting framework changed from {old} to {key}")
+    return f"reporting framework is now {load()[key]['name']}, approved by {who}. Opening balances need a one-off restatement: the tie-out checks will show it."

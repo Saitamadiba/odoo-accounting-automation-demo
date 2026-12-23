@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_move_preparer,account.move preparer,account.model_account_move,group_preparer,1,1,1,1
+access_move_line_preparer,account.move.line preparer,account.model_account_move_line,group_preparer,1,1,1,1
+access_policy_approval,acctauto.policy.approval read,model_acctauto_policy_approval,account.group_account_readonly,1,0,0,0

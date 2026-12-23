@@ -1,9 +1,8 @@
-"""Audit trail and approval gate.
+"""Audit trail and proposal queue.
 
 Every result of a run is either a PROPOSAL (a draft in Odoo or an action ready to apply) or an
-EXCEPTION (something a person must look at). Nothing is posted until a named person approves a
-proposal; the bot that prepared it can never approve it. Before applying, the approval re-reads
-Odoo and refuses if the draft or the open items changed since the proposal was made.
+EXCEPTION (something a person must look at). Nothing is posted until a signed-in person approves a
+proposal (approve.py), and Odoo itself checks and posts it (odoo_addons/acctauto_guard).
 """
 from __future__ import annotations
 
@@ -12,13 +11,13 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 
-from .config import AUDIT_DB, PREPARER
+from .config import AUDIT_DB, PREPARER, policy_sha256
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS proposals(
   id INTEGER PRIMARY KEY, natural_key TEXT UNIQUE, run_id TEXT, kind TEXT, entity TEXT, title TEXT,
   amount REAL, currency TEXT, approver_role TEXT, source TEXT, source_sha256 TEXT, rule TEXT,
-  payload TEXT, payload_sha256 TEXT, odoo_model TEXT, odoo_id INTEGER, status TEXT,
+  payload TEXT, payload_sha256 TEXT, policy_sha256 TEXT, odoo_model TEXT, odoo_id INTEGER, status TEXT,
   created_at TEXT, decided_by TEXT, decided_at TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS exceptions(
   id INTEGER PRIMARY KEY, natural_key TEXT UNIQUE, run_id TEXT, kind TEXT, entity TEXT, severity TEXT,
@@ -61,10 +60,10 @@ class Audit:
             self.db.execute("UPDATE proposals SET natural_key=natural_key||'#'||id WHERE id=?", (old["id"],))
         cur = self.db.execute(
             "INSERT INTO proposals(natural_key,run_id,kind,entity,title,amount,currency,approver_role,source,"
-            "source_sha256,rule,payload,payload_sha256,odoo_model,odoo_id,status,created_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'proposed',?)",
+            "source_sha256,rule,payload,payload_sha256,policy_sha256,odoo_model,odoo_id,status,created_at) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'proposed',?)",
             (natural_key, run_id, kind, entity, title, round(amount, 2), currency, approver_role, source,
-             source_sha256, rule, json.dumps(payload, default=str), digest(payload), odoo_model, odoo_id, now()))
+             source_sha256, rule, json.dumps(payload, default=str), digest(payload), policy_sha256(), odoo_model, odoo_id, now()))
         self.db.commit()
         self.log(PREPARER, "propose", f"P-{cur.lastrowid}", title)
         return cur.lastrowid
@@ -117,10 +116,3 @@ class Audit:
         if entity:
             q += " AND entity=?"; a.append(entity)
         return self.db.execute(q + " ORDER BY id", a).fetchall()
-
-
-def check_approver(by: str):
-    if not by or not by.strip():
-        raise PermissionError("an approval needs the approver's name")
-    if by.strip().lower() == PREPARER:
-        raise PermissionError("segregation of duties: the preparer cannot approve its own proposals")

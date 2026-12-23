@@ -1,7 +1,7 @@
-"""Odoo ledger operations shared by the seed and by approved proposals.
+"""Odoo ledger reads, drafts and the bank import. Nothing here can post.
 
-Only two places call the posting helpers here: seed.py (building the synthetic history) and
-audit.approve() (after a named human approved a proposal). The matching engines never do.
+Posting is done by the gate inside Odoo, for a signed-in approver (approve.py). Only the seed, signed in as
+the administrator of an empty demo database, posts its synthetic history itself (SeedLedger in seed.py).
 """
 from __future__ import annotations
 
@@ -58,11 +58,8 @@ class Ledger:
         return c["account_journal_suspense_account_id"][0]
 
     # ---- writes ----------------------------------------------------------------------------
-    def post(self, key: str, move_id: int):
-        self.o.x("account.move", "action_post", [move_id], context=self.ctx(key))
-
-    def entry(self, key: str, date: str, ref: str, lines: list[dict], post=False, journal=None) -> int:
-        """A journal entry. lines: {account, debit|credit, partner?, name?, currency?, amount_currency?}"""
+    def entry(self, key: str, date: str, ref: str, lines: list[dict], journal=None) -> int:
+        """A draft journal entry. lines: {account, debit|credit, partner?, name?, currency?, amount_currency?}"""
         vals = {"move_type": "entry", "journal_id": journal or self.journal(key, "general"),
                 "date": date, "ref": ref, "line_ids": []}
         for ln in lines:
@@ -74,75 +71,16 @@ class Ledger:
                 v["currency_id"] = ln["currency"]
                 v["amount_currency"] = round(ln["amount_currency"], 2)
             vals["line_ids"].append((0, 0, v))
-        mid = self.o.create("account.move", vals, company=self.company(key))
-        if post:
-            self.post(key, mid)
-        return mid
+        return self.o.create("account.move", vals, company=self.company(key))
 
-    def statement_line(self, key: str, date: str, ref: str, amount: float, partner=None,
-                       foreign=None, amount_currency=None, import_id=None, account_number=None, partner_name=None) -> int:
-        vals = {"journal_id": self.journal(key, "bank"), "date": date, "payment_ref": ref,
-                "amount": round(amount, 2)}
-        if partner:
-            vals["partner_id"] = partner
-        if foreign:
-            vals["foreign_currency_id"] = self.currency(foreign)
-            vals["amount_currency"] = round(amount_currency, 2)
-        if import_id:
-            vals["ref"] = import_id            # the bank's own line id: imports are idempotent on it
-        if account_number:
-            vals["account_number"] = account_number
-        if partner_name:
-            vals["partner_name"] = partner_name
-        return self.o.create("account.bank.statement.line", vals, company=self.company(key))
+    def seal(self, key: str, move_id: int) -> dict:
+        """Odoo's fingerprint of a draft, its amount, and the role that amount needs."""
+        return self.o.gate("seal", self.company(key), move_id)
 
-    def _suspense_line(self, key: str, st_id: int) -> dict:
-        st = self.o.search_read("account.bank.statement.line", [["id", "=", st_id]], ["move_id"],
-                                company=self.company(key))[0]
-        susp = self.suspense_account(key)
-        rows = self.o.search_read("account.move.line", [["move_id", "=", st["move_id"][0]],
-                                                        ["account_id", "=", susp]],
-                                  ["id", "balance"], company=self.company(key))
-        if len(rows) != 1:
-            raise OdooError(f"statement line {st_id}: expected one open suspense line, found {len(rows)}")
-        return rows[0]
-
-    def settle(self, key: str, st_id: int, account: int, partner=None, reconcile_with=(),
-               writeoff=None) -> None:
-        """Move a statement line's suspense side to `account` and reconcile it with open items.
-
-        writeoff: (account_id, amount, label) for a small difference agreed by the approver,
-        booked as a separate entry and reconciled with the same open items.
-        """
-        cid = self.company(key)
-        line = self._suspense_line(key, st_id)
-        vals = {"account_id": account}
-        if partner:
-            vals["partner_id"] = partner
-        self.o.x("account.move.line", "write", [line["id"]], vals, context=self.ctx(key))
-        if reconcile_with:
-            self.o.x("account.move.line", "reconcile", [line["id"], *reconcile_with], context=self.ctx(key))
-        if writeoff:
-            wacc, amt, label = writeoff
-            open_line = self.o.search_read("account.move.line", [["id", "in", list(reconcile_with)]],
-                                           ["date", "amount_residual", "account_id"], company=cid)
-            residual = sum(r["amount_residual"] for r in open_line)
-            if abs(abs(residual) - abs(amt)) > 0.005:
-                raise OdooError(f"write-off {amt} does not equal the residual {residual}: refused")
-            dr_cr = ({"debit": abs(amt)}, {"credit": abs(amt)}) if residual > 0 else ({"credit": abs(amt)}, {"debit": abs(amt)})
-            mid = self.entry(key, self._st_date(key, st_id), label, [
-                {"account": wacc, **dr_cr[0], "name": label},
-                {"account": account, "partner": partner, **dr_cr[1], "name": label}], post=True)
-            wl = self.o.search_read("account.move.line", [["move_id", "=", mid], ["account_id", "=", account]],
-                                    ["id"], company=cid)[0]["id"]
-            still_open = [r for r in self.o.search_read("account.move.line", [["id", "in", list(reconcile_with)]],
-                                                        ["id", "amount_residual"], company=cid)
-                          if abs(r["amount_residual"]) > 0.005]
-            self.o.x("account.move.line", "reconcile", [wl, *[r["id"] for r in still_open]], context=self.ctx(key))
-
-    def _st_date(self, key, st_id) -> str:
-        return self.o.search_read("account.bank.statement.line", [["id", "=", st_id]], ["date"],
-                                  company=self.company(key))[0]["date"]
+    def import_bank_line(self, key: str, line_id: str, date: str, ref: str, amount: float, partner=None, account_number=None, partner_name=None) -> int:
+        vals = {"date": date, "payment_ref": ref, "amount": round(amount, 2), "partner_id": partner, "account_number": account_number,
+                "partner_name": partner_name}
+        return self.o.gate("import_bank_line", self.company(key), line_id, {k: v for k, v in vals.items() if v is not None})
 
     def open_items(self, key: str, account_types=("asset_receivable", "liability_payable"), partner=None,
                    upto=None, fields=()) -> list[dict]:

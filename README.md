@@ -13,7 +13,7 @@ licences, invoices Inc. for its services). Every company, person, invoice and ba
 
 1. [`sample_output/close_pack_2026-11.html`](sample_output/close_pack_2026-11.html): what the controller receives, with every exception and its reason.
 2. [`CLAUDE.md`](CLAUDE.md): the rules Claude Code works under in this repo (never post, fail closed, every control has a planted case).
-3. [`acctauto/approve.py`](acctauto/approve.py): the only code that posts, with role limits and re-checks before applying.
+3. [`odoo_addons/acctauto_guard/models/gate.py`](odoo_addons/acctauto_guard/models/gate.py): the only way to post, inside Odoo; [`tests/test_gate.py`](tests/test_gate.py) attacks it.
 4. [`acctauto/ap.py`](acctauto/ap.py) and [`acctauto/processor.py`](acctauto/processor.py): the invoice controls and the payment-processor reconciliation.
 5. [`tests/test_integration.py`](tests/test_integration.py): the scorecard and the idempotency test.
 
@@ -59,11 +59,15 @@ licences, invoices Inc. for its services). Every company, person, invoice and ba
 
 ## Controls (why the numbers can be trusted)
 
-- **Drafts and proposals only.** Bills and journals are created as Odoo drafts; bank matches are
-  proposals. `acctauto approve` applies them, and only for a named person whose role covers the
-  amount (AP lead ≤ 2,500, Finance manager ≤ 15,000, CFO above). **The bot can never approve its own work**.
-- **Re-check before applying.** Approval re-reads Odoo and refuses if the draft, the journal lines,
-  the statement line or the open items changed since the proposal (tested: an edited draft is refused).
+- **The bot cannot post, and Odoo enforces it.** The bot has its own Odoo account, which may create drafts and nothing
+  else. A small Odoo module ([`odoo_addons/acctauto_guard`](odoo_addons/acctauto_guard)) also closes the indirect ways, such as
+  writing the state field, scheduling an automatic posting or moving a line into a posted entry.
+- **A signed-in person approves.** `acctauto approve --login ...` signs in to Odoo; name and role come from there, never from the
+  command line. Odoo checks the limit again (AP lead ≤ 2,500, Finance manager ≤ 15,000, CFO above, `limits.json`), whoever
+  prepared an entry cannot approve it, and Odoo's own history shows who did. Approvers cannot post around the gate either.
+- **Check and posting are one step.** A proposal carries a fingerprint of the draft (accounts, amounts, tax, vendor, bank account,
+  dates). Odoo compares and posts in the same database transaction, so an edit made in between is refused, even
+  if the total is unchanged. Payment runs and reminders are re-checked just before their file is written.
 - **Fail closed.** Missing field, unreadable PDF, statement opening balance ≠ ledger, Odoo-computed
   total ≠ invoice total: the item stops with a reason, and nothing is estimated.
 - **Idempotent.** Each bank line is imported once (by the bank's line id), each invoice drafted once
@@ -71,9 +75,16 @@ licences, invoices Inc. for its services). Every company, person, invoice and ba
   (tested). A payment run exists once per date; while not released it is superseded, never duplicated.
 - **No double payment.** The payment run leaves out bills already paid per the bank statement,
   intercompany balances (settled by netting) and vendors on hold.
-- **Policy signed off.** `policy.json` holds the accounting policy (IFRS 15 pattern, principal vs
-  agent, refunds, IAS 21 rates); the automation refuses to run unless a controller signed it.
+- **Policy approved, to the character.** A controller signs in and approves the exact content of `policy.json`, `rules/frameworks.json`
+  and `rules/vat_rates.json` (SHA-256). The approval is kept in Odoo, where the bot can read but not write it. Change one character
+  and nothing runs until a controller approves again.
 - **Audit trail.** `audit.db`: source file hash → rule → Odoo record → approver, role and time; the PDF is attached to the bill.
+- **Attacked, not only tested.** [`tests/test_gate.py`](tests/test_gate.py) signs in as the bot and tries 19 ways to post or to approve
+  itself, directly against Odoo. It also edits a draft while an approval is running.
+
+**Limits of these controls.** An Odoo administrator can still do anything: keep that account away from the bot and the approvers.
+The demo keeps all passwords in one local file (`.demo_users.json`, random, not in git) so that it can run unattended; in real use each
+person has their own login, with two-factor or single sign-on and an API key. The proposal queue (`audit.db`) is a local file.
 
 ## Accounting choices (in `policy.json`, to be confirmed by the group's controller)
 
@@ -116,8 +127,8 @@ Chinese standards and Ind AS. Rules, references and demo rates are data in `rule
 
 - `python -m acctauto frameworks` compares the result of this close under all ten; `frameworks hgb` shows one.
 - `out/frameworks.html` is the same as a page: pick one, compare two, look up VAT by country and date.
-- `python -m acctauto framework swiss_co --by "Name"` changes the reporting framework. It drives the currency, credit loss
-  and depreciation entries, needs a named person, and is refused once such entries exist for the period.
+- `python -m acctauto framework swiss_co --login LOGIN` changes the reporting framework. It drives the currency, credit loss
+  and depreciation entries, needs a signed-in controller, and is refused once such entries exist for the period.
 
 **Limits.** The comparison covers credit losses, depreciation and unrealised currency results. Revenue and consolidation
 use one method for all ten, and differences such as leases, goodwill or inventories are not modelled.
@@ -132,7 +143,7 @@ most are well-established rules whose text was not re-read. This is not professi
   start and end dates, so an invoice is checked with the rates of its own date.
 - **Laws and standards**: the text of a law (any changed word is shown), news of the standard setters, and rules
   already decided that come into force within 400 days.
-- **It never changes a rule.** A person updates the file. A changed law stays open until `rules --ack ID --by NAME`.
+- **It never changes a rule.** A person updates the file. A changed law stays open until `rules --ack ID --login LOGIN`.
 - **Silence is checked too.** A page that is down, empty or without recent news is reported. FASB and the Indian ministry
   refuse automated access and the Swiss law site loads by script: they are listed as monthly manual checks, not worked around.
 
@@ -157,7 +168,7 @@ open http://127.0.0.1:8069        # admin / admin: look at the drafts, the recon
 ```
 
 Step by step: `python -m acctauto run`, `proposals`, `exceptions`,
-`approve P-12 --by "Name" --role "Finance manager"`, `reject`, `close`, `report`, `remind`.
+`approve P-12 --login finance.manager@demo-group.example`, `reject`, `policy`, `close`, `report`, `remind`.
 On a schedule (cron), e.g. during the close: `30 7 * * 1-5 cd /path && .venv/bin/python -m acctauto run`
 and `0 9 * * 1-5 cd /path && .venv/bin/python -m acctauto remind`.
 
@@ -175,7 +186,8 @@ and `0 9 * * 1-5 cd /path && .venv/bin/python -m acctauto remind`.
 | `acctauto/cash.py` | statement import with opening-balance proof, matching passes |
 | `acctauto/processor.py` | processor reconciliation in three steps |
 | `acctauto/revenue.py`, `monthend.py` | IFRS 15 schedule; release, FX, intercompany, TB checks, flux, checklist |
-| `acctauto/approve.py`, `audit.py` | approval gate, role limits, re-checks, audit trail |
+| `odoo_addons/acctauto_guard/` | Odoo module: roles, what the bot may do, the approval gate, policy approvals |
+| `acctauto/identity.py`, `approve.py`, `audit.py` | sign-in, applying a proposal through the gate, audit trail |
 | `acctauto/report.py`, `mcp_server.py` | close pack and scorecard; read-only MCP server |
 
 ## Using another ERP
@@ -186,7 +198,7 @@ Odoo is the example ERP here because its API is open and free to run locally. Th
 re-checks, fail closed, idempotent reruns), the matching rules, the accounting treatments in `policy.json`, the checks
 against outside sources (bank statement, processor export, the other entity), the planted-case scorecard and the audit trail.
 
-**What would be rewritten:** the code that reads and writes the ledger. Today it is not one swappable layer. The connection
+**What would be rewritten:** the approval gate, using the target ERP's own roles and approval workflow, and the code that reads and writes the ledger. Today it is not one swappable layer. The connection
 is `acctauto/odoo.py` (60 lines), and the calls on Odoo objects such as `account.move` (journal entries and bills),
 `account.move.line`, `res.partner` (vendors and customers) and `account.bank.statement.line` sit in about 12 modules.
 On another ERP, these become calls to its own API: for NetSuite, for example, vendor bills, journal entries and bank

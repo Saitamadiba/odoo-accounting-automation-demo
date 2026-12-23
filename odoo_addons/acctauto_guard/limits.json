@@ -1,0 +1,4 @@
+{
+  "roles": [["AP lead", 2500.0], ["Finance manager", 15000.0], ["CFO", null]],
+  "writeoff_max": 25.0
+}

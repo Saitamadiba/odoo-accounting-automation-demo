@@ -111,7 +111,7 @@ def build(L: Ledger, audit: Audit, st: dict) -> str:
     n_bank = sum(len(read_statement(f)[1]) for f in STATEMENTS.values())
     a("# Month-end close pack: Demo Group, November 2026\n")
     a("_Synthetic group on Odoo 18 Community. Every figure below was produced by `acctauto` against the live Odoo "
-      "database; every posting was approved by a named person (see the audit trail)._\n")
+      "database; every posting was approved by a signed-in person (see the audit trail)._\n")
     a("## Scorecard against the planted problems\n")
     a(f"- **Planted problems caught: {sc['caught']} / {sc['planted']}**; clean invoices drafted without a flag: "
       f"**{sc['clean_drafted']} / {sc['clean_invoices']}**; false alarms: **{len(sc['false_flags'])}**.")

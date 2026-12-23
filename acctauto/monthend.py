@@ -20,12 +20,13 @@ PL_TYPES = ["income", "income_other", "expense", "expense_direct_cost", "expense
 def _draft_entry_proposal(L: Ledger, audit: Audit, run_id, nk, ent, title, ref, lines, rule, extra=None, amount=None):
     if audit.proposal(nk) and audit.proposal(nk)["status"] in ("proposed", "approved"):
         return audit.proposal(nk)["id"]
-    mid = L.entry(ent, CLOSE_DATE.isoformat(), ref, lines, post=False)
+    mid = L.entry(ent, CLOSE_DATE.isoformat(), ref, lines)
+    seal = L.seal(ent, mid)
     amt = amount if amount is not None else sum(ln.get("debit", 0) for ln in lines)
     payload = {"move_id": mid, "ref": ref, "lines": [(ln["account"], round(ln.get("debit", 0), 2), round(ln.get("credit", 0), 2),
-                                                       ln.get("partner")) for ln in lines], **(extra or {})}
+                                                       ln.get("partner")) for ln in lines], "fingerprint": seal["fingerprint"], **(extra or {})}
     return audit.propose(run_id, nk, "journal", ent, title, amt, ENTITIES[ent]["currency"],
-                         approver_role(convert(amt, ENTITIES[ent]["currency"], ENTITIES[ent]["currency"], CLOSE_DATE)),
+                         seal["role"],
                          "odoo", "", rule, payload, "account.move", mid)
 
 

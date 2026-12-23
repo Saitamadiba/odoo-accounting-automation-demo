@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The bot reads everything in its companies but changes only the drafts it created itself. -->
+    <record id="rule_move_preparer" model="ir.rule">
+        <field name="name">Preparer: own drafts only</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="groups" eval="[(4, ref('group_preparer'))]"/>
+        <field name="domain_force">[('state', '=', 'draft'), ('create_uid', '=', user.id), ('statement_line_id', '=', False)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_move_line_preparer" model="ir.rule">
+        <field name="name">Preparer: lines of own drafts only</field>
+        <field name="model_id" ref="account.model_account_move_line"/>
+        <field name="groups" eval="[(4, ref('group_preparer'))]"/>
+        <field name="domain_force">[('move_id.state', '=', 'draft'), ('move_id.create_uid', '=', user.id), ('move_id.statement_line_id', '=', False)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+</odoo>

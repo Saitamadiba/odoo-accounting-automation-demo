@@ -1,6 +1,6 @@
 # Month-end close pack: Demo Group, November 2026
 
-_Synthetic group on Odoo 18 Community. Every figure below was produced by `acctauto` against the live Odoo database; every posting was approved by a named person (see the audit trail)._
+_Synthetic group on Odoo 18 Community. Every figure below was produced by `acctauto` against the live Odoo database; every posting was approved by a signed-in person (see the audit trail)._
 
 ## Scorecard against the planted problems
 
@@ -79,7 +79,7 @@ _Synthetic group on Odoo 18 Community. Every figure below was produced by `accta
 | 4 | 2026-12-04 | Trial balance checks pass | 2 checks fail |
 | 4 | 2026-12-04 | Flux commentary reviewed by the controller | awaiting review |
 | 5 | 2026-12-07 | Group accounts consolidated, intercompany eliminated | draft, intercompany open |
-| 5 | 2026-12-07 | Management pack issued | open |
+| 5 | 2026-12-07 | Management pack issued | draft ready |
 
 ## Trial balance checks
 
@@ -130,7 +130,7 @@ Revenue for November (net): **290,833.94**. Ledger liability after the release 8
 | entity | item | partner | open (FC) | carrying | at closing rate | difference |
 |---|---|---|---|---|---|---|
 | INC | BILL/2026/11/0001, BILL/2026/10/0006 INV/2026/00026, INV/2026/00025 | Demo Group GmbH (intercompany) | -95,700.00 EUR | -108,639.02 | -107,184.00 | +1,455.02 |
-| GMBH | BILL/2026/11/0005, BILL/2026/10/0006 TDS-1203, TDS-1187 | Thames Design Studio Ltd | -6,960.00 GBP | -8,060.12 | -8,140.71 | -80.59 |
+| GMBH | BILL/2026/11/0006, BILL/2026/10/0006 TDS-1203, TDS-1187 | Thames Design Studio Ltd | -6,960.00 GBP | -8,060.12 | -8,140.71 | -80.59 |
 | GMBH | INV/2026/00021  | Harbor Kids Media Inc. | 12,000.00 USD | 10,389.61 | 10,714.29 | +324.68 |
 
 ## Intercompany (GmbH receivable vs Inc payable, EUR)
@@ -305,54 +305,54 @@ Rates, useful lives and limits per framework are demo policy inputs in `rules/fr
 
 | proposal | kind | entity | amount | approved by | when | result |
 |---|---|---|---|---|---|---|
-| P-1 | ap_bill | GMBH | 1,041.25 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 161 |
-| P-2 | ap_bill | GMBH | 11,305.00 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 162 |
-| P-3 | ap_bill | GMBH | 7,616.00 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 163 |
-| P-4 | ap_bill | GMBH | 1,375.64 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 164 |
-| P-5 | ap_bill | GMBH | 2,160.00 GBP | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 165 |
-| P-6 | ap_bill | GMBH | 3,855.60 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 166 |
-| P-7 | ap_bill | GMBH | 1,118.60 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 167 |
-| P-8 | ap_bill | GMBH | 11,305.00 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 168 |
-| P-9 | ap_bill | GMBH | 3,808.00 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 169 |
-| P-10 | ap_bill | INC | 6,400.00 USD | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 170 |
-| P-11 | ap_bill | INC | 7,100.00 USD | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 171 |
-| P-12 | ap_bill | INC | 6,800.00 USD | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 172 |
-| P-13 | ap_bill | INC | 7,300.00 USD | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 173 |
-| P-14 | ap_bill | INC | 8,500.00 USD | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 174 |
-| P-15 | ap_bill | INC | 11,900.00 USD | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 175 |
-| P-16 | ap_bill | INC | 3,400.00 USD | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: posted 176 |
-| P-17 | bank_match | GMBH | -3,784.20 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: reconciled |
-| P-18 | bank_match | GMBH | 4,200.00 EUR | Demo Controller | 2026-12-23T12:18:38+00:00 | CFO: reconciled |
-| P-19 | bank_match | GMBH | -1,118.60 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-20 | bank_match | GMBH | 5,600.00 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-21 | bank_match | GMBH | 1,428.00 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-22 | bank_match | GMBH | 3,927.00 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-23 | bank_match | GMBH | 1,948.50 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-24 | bank_match | GMBH | 4,200.00 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-25 | bank_match | GMBH | -13,566.00 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-26 | bank_match | GMBH | 5,600.00 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-27 | bank_match | GMBH | 3,927.00 EUR | Demo Controller | 2026-12-23T12:18:39+00:00 | CFO: reconciled |
-| P-28 | bank_match | GMBH | 4,641.00 EUR | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-29 | bank_match | GMBH | 3,332.00 EUR | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-30 | bank_match | GMBH | 1,428.00 EUR | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-31 | bank_match | GMBH | -12.50 EUR | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-32 | bank_match | INC | -12,100.00 USD | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-33 | bank_match | INC | -12,750.00 USD | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-34 | bank_match | INC | -35.00 USD | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-35 | processor_payout | INC | 101,697.69 USD | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-36 | processor_payout | INC | 98,969.01 USD | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-37 | processor_payout | INC | 103,634.07 USD | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: reconciled |
-| P-38 | journal | INC | 290,833.94 USD | Demo Controller | 2026-12-23T12:18:40+00:00 | CFO: posted 206 |
-| P-40 | bank_match | INC | -8,500.00 USD | Demo Controller | 2026-12-23T12:18:42+00:00 | CFO: reconciled |
-| P-41 | payment_run | GMBH | 30,384.14 EUR | Demo Controller | 2026-12-23T12:18:42+00:00 | CFO: payment file payment_run_GMBH_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement) |
-| P-42 | payment_run | INC | 16,900.00 USD | Demo Controller | 2026-12-23T12:18:42+00:00 | CFO: payment file payment_run_INC_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement) |
-| P-43 | journal | INC | 577.50 USD | Demo Controller | 2026-12-23T12:18:44+00:00 | CFO: posted 208 |
-| P-44 | journal | GMBH | 465.00 EUR | Demo Controller | 2026-12-23T12:18:44+00:00 | CFO: posted 209 |
-| P-45 | journal | INC | 8,350.00 USD | Demo Controller | 2026-12-23T12:18:44+00:00 | CFO: posted 210, reversal 215 on 2026-12-01 |
-| P-46 | journal | GMBH | 7,307.21 EUR | Demo Controller | 2026-12-23T12:18:44+00:00 | CFO: posted 211, reversal 216 on 2026-12-01 |
-| P-47 | journal | INC | 1,455.02 USD | Demo Controller | 2026-12-23T12:18:45+00:00 | CFO: posted 212, reversal 217 on 2026-12-01 |
-| P-48 | journal | GMBH | 244.09 EUR | Demo Controller | 2026-12-23T12:18:45+00:00 | CFO: posted 213, reversal 218 on 2026-12-01 |
-| P-49 | journal | GMBH | 1,909.71 EUR | Demo Controller | 2026-12-23T12:18:45+00:00 | CFO: posted 214 |
-| P-50 | dunning | GMBH | 1,785.00 EUR | Demo Controller | 2026-12-23T12:18:45+00:00 | CFO: reminder reminder_P-50_level3.eml placed in the outbox (not sent by the demo) |
-| P-51 | dunning | GMBH | 10,714.29 EUR | Demo Controller | 2026-12-23T12:18:45+00:00 | CFO: reminder reminder_P-51_level2.eml placed in the outbox (not sent by the demo) |
-| P-52 | consolidation | GROUP | 264,082.01 USD | Demo Controller | 2026-12-23T12:18:47+00:00 | CFO: consolidation_2026-11.csv released to the consolidation ledger, DRAFT: intercompany differences open |
+| P-1 | ap_bill | GMBH | 1,041.25 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: posted 161 |
+| P-2 | ap_bill | GMBH | 11,305.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 162 |
+| P-3 | ap_bill | GMBH | 7,616.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 163 |
+| P-4 | ap_bill | GMBH | 1,375.64 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: posted 164 |
+| P-5 | ap_bill | GMBH | 2,160.00 GBP | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 165 |
+| P-6 | ap_bill | GMBH | 3,855.60 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 166 |
+| P-7 | ap_bill | GMBH | 1,118.60 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: posted 167 |
+| P-8 | ap_bill | GMBH | 11,305.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 168 |
+| P-9 | ap_bill | GMBH | 3,808.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 169 |
+| P-10 | ap_bill | INC | 6,400.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 170 |
+| P-11 | ap_bill | INC | 7,100.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 171 |
+| P-12 | ap_bill | INC | 6,800.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 172 |
+| P-13 | ap_bill | INC | 7,300.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 173 |
+| P-14 | ap_bill | INC | 8,500.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 174 |
+| P-15 | ap_bill | INC | 11,900.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 175 |
+| P-16 | ap_bill | INC | 3,400.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: posted 176 |
+| P-17 | bank_match | GMBH | -3,784.20 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: reconciled |
+| P-18 | bank_match | GMBH | 4,200.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: reconciled |
+| P-19 | bank_match | GMBH | -1,118.60 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: reconciled |
+| P-20 | bank_match | GMBH | 5,600.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: reconciled |
+| P-21 | bank_match | GMBH | 1,428.00 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: reconciled |
+| P-22 | bank_match | GMBH | 3,927.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: reconciled |
+| P-23 | bank_match | GMBH | 1,948.50 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: reconciled |
+| P-24 | bank_match | GMBH | 4,200.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: reconciled |
+| P-25 | bank_match | GMBH | -13,566.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:15+00:00 | Finance manager: reconciled |
+| P-26 | bank_match | GMBH | 5,600.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:16+00:00 | Finance manager: reconciled |
+| P-27 | bank_match | GMBH | 3,927.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:16+00:00 | Finance manager: reconciled |
+| P-28 | bank_match | GMBH | 4,641.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:16+00:00 | Finance manager: reconciled |
+| P-29 | bank_match | GMBH | 3,332.00 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:16+00:00 | Finance manager: reconciled |
+| P-30 | bank_match | GMBH | 1,428.00 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: reconciled |
+| P-31 | bank_match | GMBH | -12.50 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: reconciled |
+| P-32 | bank_match | INC | -12,100.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:16+00:00 | Finance manager: reconciled |
+| P-33 | bank_match | INC | -12,750.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:16+00:00 | Finance manager: reconciled |
+| P-34 | bank_match | INC | -35.00 USD | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:14+00:00 | AP lead: reconciled |
+| P-35 | processor_payout | INC | 101,697.69 USD | Demo CFO (cfo@demo-group.example) | 2026-12-23T12:50:16+00:00 | CFO: reconciled |
+| P-36 | processor_payout | INC | 98,969.01 USD | Demo CFO (cfo@demo-group.example) | 2026-12-23T12:50:16+00:00 | CFO: reconciled |
+| P-37 | processor_payout | INC | 103,634.07 USD | Demo CFO (cfo@demo-group.example) | 2026-12-23T12:50:16+00:00 | CFO: reconciled |
+| P-38 | journal | INC | 290,833.94 USD | Demo CFO (cfo@demo-group.example) | 2026-12-23T12:50:17+00:00 | CFO: posted 206 |
+| P-40 | bank_match | INC | -8,500.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:19+00:00 | Finance manager: reconciled |
+| P-41 | payment_run | GMBH | 30,384.14 EUR | Demo CFO (cfo@demo-group.example) | 2026-12-23T12:50:19+00:00 | CFO: payment file payment_run_GMBH_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement) |
+| P-42 | payment_run | INC | 16,900.00 USD | Demo CFO (cfo@demo-group.example) | 2026-12-23T12:50:19+00:00 | CFO: payment file payment_run_INC_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement) |
+| P-43 | journal | INC | 577.50 USD | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:22+00:00 | AP lead: posted 208 |
+| P-44 | journal | GMBH | 465.00 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:22+00:00 | AP lead: posted 209 |
+| P-45 | journal | INC | 8,350.00 USD | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:23+00:00 | Finance manager: posted 210, reversal 217 on 2026-12-01 |
+| P-46 | journal | GMBH | 7,307.21 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:23+00:00 | Finance manager: posted 211, reversal 218 on 2026-12-01 |
+| P-47 | journal | INC | 1,455.02 USD | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:22+00:00 | AP lead: posted 212, reversal 215 on 2026-12-01 |
+| P-48 | journal | GMBH | 244.09 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:22+00:00 | AP lead: posted 213, reversal 216 on 2026-12-01 |
+| P-49 | journal | GMBH | 1,909.71 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:22+00:00 | AP lead: posted 214 |
+| P-50 | dunning | GMBH | 1,785.00 EUR | Demo AP Lead (ap.lead@demo-group.example) | 2026-12-23T12:50:22+00:00 | AP lead: reminder reminder_P-50_level3.eml placed in the outbox (not sent by the demo) |
+| P-51 | dunning | GMBH | 10,714.29 EUR | Demo Finance Manager (finance.manager@demo-group.example) | 2026-12-23T12:50:23+00:00 | Finance manager: reminder reminder_P-51_level2.eml placed in the outbox (not sent by the demo) |
+| P-52 | consolidation | GROUP | 264,082.01 USD | Demo CFO (cfo@demo-group.example) | 2026-12-23T12:50:27+00:00 | CFO: consolidation_2026-11.csv released to the consolidation ledger, DRAFT: intercompany differences open |

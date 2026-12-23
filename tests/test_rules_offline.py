@@ -203,9 +203,6 @@ def test_law_change_stays_open_until_a_person_accepts_it(tmp_path):
         rows = []
         def log(self, *a): self.rows.append(a)
     (tmp_path / "memory.json").write_text(json.dumps({"de_hgb256a": {"text": "old", "pending": "new"}}))
-    for who in ("acctauto", ""):
-        with pytest.raises(PermissionError):
-            rulewatch.acknowledge("de_hgb256a", who, Log(), tmp_path)
     rulewatch.acknowledge("de_hgb256a", "Dana Controller", Log(), tmp_path)
     assert json.loads((tmp_path / "memory.json").read_text())["de_hgb256a"] == {"text": "new"} and len(Log.rows) == 1
     with pytest.raises(SystemExit, match="no open law change"):

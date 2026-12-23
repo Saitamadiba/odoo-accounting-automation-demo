@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang=en><meta charset=utf-8><title>Close pack Nov 2026</title><style>body{font:14px/1.45 -apple-system,Segoe UI,Helvetica,sans-serif;max-width:1180px;margin:32px auto;padding:0 20px;color:#1d2330}h1{font-size:24px}h2{font-size:17px;margin-top:30px;border-bottom:1px solid #d9dde5;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #d9dde5;padding:4px 7px;text-align:left;vertical-align:top}th{background:#f2f4f8}td:nth-child(n+2){font-variant-numeric:tabular-nums}p.b{margin:3px 0}em{color:#5b6478}</style><body><h1>Month-end close pack: Demo Group, November 2026</h1>
-<p><em>Synthetic group on Odoo 18 Community. Every figure below was produced by <code>acctauto</code> against the live Odoo database; every posting was approved by a named person (see the audit trail).</em></p>
+<p><em>Synthetic group on Odoo 18 Community. Every figure below was produced by <code>acctauto</code> against the live Odoo database; every posting was approved by a signed-in person (see the audit trail).</em></p>
 <h2>Scorecard against the planted problems</h2>
 <p class=b>• <b>Planted problems caught: 48 / 48</b>; clean invoices drafted without a flag: <b>15 / 15</b>; false alarms: <b>0</b>.</p>
 <p class=b>• Volume: 26 vendor invoices, 29 bank lines in 2 currencies, 57,256 processor transactions, 17,901 November subscription orders (schedule over 54,409 orders).</p>
@@ -74,7 +74,7 @@
 <tr><td>4</td><td>2026-12-04</td><td>Trial balance checks pass</td><td>2 checks fail</td></tr>
 <tr><td>4</td><td>2026-12-04</td><td>Flux commentary reviewed by the controller</td><td>awaiting review</td></tr>
 <tr><td>5</td><td>2026-12-07</td><td>Group accounts consolidated, intercompany eliminated</td><td>draft, intercompany open</td></tr>
-<tr><td>5</td><td>2026-12-07</td><td>Management pack issued</td><td>open</td></tr>
+<tr><td>5</td><td>2026-12-07</td><td>Management pack issued</td><td>draft ready</td></tr>
 </table>
 <h2>Trial balance checks</h2>
 <table>
@@ -120,7 +120,7 @@
 <table>
 <tr><th>entity</th><th>item</th><th>partner</th><th>open (FC)</th><th>carrying</th><th>at closing rate</th><th>difference</th></tr>
 <tr><td>INC</td><td>BILL/2026/11/0001, BILL/2026/10/0006 INV/2026/00026, INV/2026/00025</td><td>Demo Group GmbH (intercompany)</td><td>-95,700.00 EUR</td><td>-108,639.02</td><td>-107,184.00</td><td>+1,455.02</td></tr>
-<tr><td>GMBH</td><td>BILL/2026/11/0005, BILL/2026/10/0006 TDS-1203, TDS-1187</td><td>Thames Design Studio Ltd</td><td>-6,960.00 GBP</td><td>-8,060.12</td><td>-8,140.71</td><td>-80.59</td></tr>
+<tr><td>GMBH</td><td>BILL/2026/11/0006, BILL/2026/10/0006 TDS-1203, TDS-1187</td><td>Thames Design Studio Ltd</td><td>-6,960.00 GBP</td><td>-8,060.12</td><td>-8,140.71</td><td>-80.59</td></tr>
 <tr><td>GMBH</td><td>INV/2026/00021</td><td>Harbor Kids Media Inc.</td><td>12,000.00 USD</td><td>10,389.61</td><td>10,714.29</td><td>+324.68</td></tr>
 </table>
 <h2>Intercompany (GmbH receivable vs Inc payable, EUR)</h2>
@@ -275,55 +275,55 @@
 <h2>Audit trail: approvals</h2>
 <table>
 <tr><th>proposal</th><th>kind</th><th>entity</th><th>amount</th><th>approved by</th><th>when</th><th>result</th></tr>
-<tr><td>P-1</td><td>ap_bill</td><td>GMBH</td><td>1,041.25 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 161</td></tr>
-<tr><td>P-2</td><td>ap_bill</td><td>GMBH</td><td>11,305.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 162</td></tr>
-<tr><td>P-3</td><td>ap_bill</td><td>GMBH</td><td>7,616.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 163</td></tr>
-<tr><td>P-4</td><td>ap_bill</td><td>GMBH</td><td>1,375.64 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 164</td></tr>
-<tr><td>P-5</td><td>ap_bill</td><td>GMBH</td><td>2,160.00 GBP</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 165</td></tr>
-<tr><td>P-6</td><td>ap_bill</td><td>GMBH</td><td>3,855.60 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 166</td></tr>
-<tr><td>P-7</td><td>ap_bill</td><td>GMBH</td><td>1,118.60 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 167</td></tr>
-<tr><td>P-8</td><td>ap_bill</td><td>GMBH</td><td>11,305.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 168</td></tr>
-<tr><td>P-9</td><td>ap_bill</td><td>GMBH</td><td>3,808.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 169</td></tr>
-<tr><td>P-10</td><td>ap_bill</td><td>INC</td><td>6,400.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 170</td></tr>
-<tr><td>P-11</td><td>ap_bill</td><td>INC</td><td>7,100.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 171</td></tr>
-<tr><td>P-12</td><td>ap_bill</td><td>INC</td><td>6,800.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 172</td></tr>
-<tr><td>P-13</td><td>ap_bill</td><td>INC</td><td>7,300.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 173</td></tr>
-<tr><td>P-14</td><td>ap_bill</td><td>INC</td><td>8,500.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 174</td></tr>
-<tr><td>P-15</td><td>ap_bill</td><td>INC</td><td>11,900.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 175</td></tr>
-<tr><td>P-16</td><td>ap_bill</td><td>INC</td><td>3,400.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 176</td></tr>
-<tr><td>P-17</td><td>bank_match</td><td>GMBH</td><td>-3,784.20 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-18</td><td>bank_match</td><td>GMBH</td><td>4,200.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-19</td><td>bank_match</td><td>GMBH</td><td>-1,118.60 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-20</td><td>bank_match</td><td>GMBH</td><td>5,600.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-21</td><td>bank_match</td><td>GMBH</td><td>1,428.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-22</td><td>bank_match</td><td>GMBH</td><td>3,927.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-23</td><td>bank_match</td><td>GMBH</td><td>1,948.50 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-24</td><td>bank_match</td><td>GMBH</td><td>4,200.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-25</td><td>bank_match</td><td>GMBH</td><td>-13,566.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-26</td><td>bank_match</td><td>GMBH</td><td>5,600.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-27</td><td>bank_match</td><td>GMBH</td><td>3,927.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-28</td><td>bank_match</td><td>GMBH</td><td>4,641.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-29</td><td>bank_match</td><td>GMBH</td><td>3,332.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-30</td><td>bank_match</td><td>GMBH</td><td>1,428.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-31</td><td>bank_match</td><td>GMBH</td><td>-12.50 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-32</td><td>bank_match</td><td>INC</td><td>-12,100.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-33</td><td>bank_match</td><td>INC</td><td>-12,750.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-34</td><td>bank_match</td><td>INC</td><td>-35.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-35</td><td>processor_payout</td><td>INC</td><td>101,697.69 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-36</td><td>processor_payout</td><td>INC</td><td>98,969.01 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-37</td><td>processor_payout</td><td>INC</td><td>103,634.07 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-38</td><td>journal</td><td>INC</td><td>290,833.94 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: posted 206</td></tr>
-<tr><td>P-40</td><td>bank_match</td><td>INC</td><td>-8,500.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:42+00:00</td><td>CFO: reconciled</td></tr>
-<tr><td>P-41</td><td>payment_run</td><td>GMBH</td><td>30,384.14 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:42+00:00</td><td>CFO: payment file payment_run_GMBH_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement)</td></tr>
-<tr><td>P-42</td><td>payment_run</td><td>INC</td><td>16,900.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:42+00:00</td><td>CFO: payment file payment_run_INC_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement)</td></tr>
-<tr><td>P-43</td><td>journal</td><td>INC</td><td>577.50 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 208</td></tr>
-<tr><td>P-44</td><td>journal</td><td>GMBH</td><td>465.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 209</td></tr>
-<tr><td>P-45</td><td>journal</td><td>INC</td><td>8,350.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 210, reversal 215 on 2026-12-01</td></tr>
-<tr><td>P-46</td><td>journal</td><td>GMBH</td><td>7,307.21 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 211, reversal 216 on 2026-12-01</td></tr>
-<tr><td>P-47</td><td>journal</td><td>INC</td><td>1,455.02 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: posted 212, reversal 217 on 2026-12-01</td></tr>
-<tr><td>P-48</td><td>journal</td><td>GMBH</td><td>244.09 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: posted 213, reversal 218 on 2026-12-01</td></tr>
-<tr><td>P-49</td><td>journal</td><td>GMBH</td><td>1,909.71 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: posted 214</td></tr>
-<tr><td>P-50</td><td>dunning</td><td>GMBH</td><td>1,785.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: reminder reminder_P-50_level3.eml placed in the outbox (not sent by the demo)</td></tr>
-<tr><td>P-51</td><td>dunning</td><td>GMBH</td><td>10,714.29 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: reminder reminder_P-51_level2.eml placed in the outbox (not sent by the demo)</td></tr>
-<tr><td>P-52</td><td>consolidation</td><td>GROUP</td><td>264,082.01 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:47+00:00</td><td>CFO: consolidation_2026-11.csv released to the consolidation ledger, DRAFT: intercompany differences open</td></tr>
+<tr><td>P-1</td><td>ap_bill</td><td>GMBH</td><td>1,041.25 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: posted 161</td></tr>
+<tr><td>P-2</td><td>ap_bill</td><td>GMBH</td><td>11,305.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 162</td></tr>
+<tr><td>P-3</td><td>ap_bill</td><td>GMBH</td><td>7,616.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 163</td></tr>
+<tr><td>P-4</td><td>ap_bill</td><td>GMBH</td><td>1,375.64 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: posted 164</td></tr>
+<tr><td>P-5</td><td>ap_bill</td><td>GMBH</td><td>2,160.00 GBP</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 165</td></tr>
+<tr><td>P-6</td><td>ap_bill</td><td>GMBH</td><td>3,855.60 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 166</td></tr>
+<tr><td>P-7</td><td>ap_bill</td><td>GMBH</td><td>1,118.60 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: posted 167</td></tr>
+<tr><td>P-8</td><td>ap_bill</td><td>GMBH</td><td>11,305.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 168</td></tr>
+<tr><td>P-9</td><td>ap_bill</td><td>GMBH</td><td>3,808.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 169</td></tr>
+<tr><td>P-10</td><td>ap_bill</td><td>INC</td><td>6,400.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 170</td></tr>
+<tr><td>P-11</td><td>ap_bill</td><td>INC</td><td>7,100.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 171</td></tr>
+<tr><td>P-12</td><td>ap_bill</td><td>INC</td><td>6,800.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 172</td></tr>
+<tr><td>P-13</td><td>ap_bill</td><td>INC</td><td>7,300.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 173</td></tr>
+<tr><td>P-14</td><td>ap_bill</td><td>INC</td><td>8,500.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 174</td></tr>
+<tr><td>P-15</td><td>ap_bill</td><td>INC</td><td>11,900.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 175</td></tr>
+<tr><td>P-16</td><td>ap_bill</td><td>INC</td><td>3,400.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: posted 176</td></tr>
+<tr><td>P-17</td><td>bank_match</td><td>GMBH</td><td>-3,784.20 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-18</td><td>bank_match</td><td>GMBH</td><td>4,200.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-19</td><td>bank_match</td><td>GMBH</td><td>-1,118.60 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: reconciled</td></tr>
+<tr><td>P-20</td><td>bank_match</td><td>GMBH</td><td>5,600.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-21</td><td>bank_match</td><td>GMBH</td><td>1,428.00 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: reconciled</td></tr>
+<tr><td>P-22</td><td>bank_match</td><td>GMBH</td><td>3,927.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-23</td><td>bank_match</td><td>GMBH</td><td>1,948.50 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: reconciled</td></tr>
+<tr><td>P-24</td><td>bank_match</td><td>GMBH</td><td>4,200.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-25</td><td>bank_match</td><td>GMBH</td><td>-13,566.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:15+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-26</td><td>bank_match</td><td>GMBH</td><td>5,600.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-27</td><td>bank_match</td><td>GMBH</td><td>3,927.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-28</td><td>bank_match</td><td>GMBH</td><td>4,641.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-29</td><td>bank_match</td><td>GMBH</td><td>3,332.00 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-30</td><td>bank_match</td><td>GMBH</td><td>1,428.00 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: reconciled</td></tr>
+<tr><td>P-31</td><td>bank_match</td><td>GMBH</td><td>-12.50 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: reconciled</td></tr>
+<tr><td>P-32</td><td>bank_match</td><td>INC</td><td>-12,100.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-33</td><td>bank_match</td><td>INC</td><td>-12,750.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-34</td><td>bank_match</td><td>INC</td><td>-35.00 USD</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:14+00:00</td><td>AP lead: reconciled</td></tr>
+<tr><td>P-35</td><td>processor_payout</td><td>INC</td><td>101,697.69 USD</td><td>Demo CFO (cfo@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-36</td><td>processor_payout</td><td>INC</td><td>98,969.01 USD</td><td>Demo CFO (cfo@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-37</td><td>processor_payout</td><td>INC</td><td>103,634.07 USD</td><td>Demo CFO (cfo@demo-group.example)</td><td>2026-12-23T12:50:16+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-38</td><td>journal</td><td>INC</td><td>290,833.94 USD</td><td>Demo CFO (cfo@demo-group.example)</td><td>2026-12-23T12:50:17+00:00</td><td>CFO: posted 206</td></tr>
+<tr><td>P-40</td><td>bank_match</td><td>INC</td><td>-8,500.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:19+00:00</td><td>Finance manager: reconciled</td></tr>
+<tr><td>P-41</td><td>payment_run</td><td>GMBH</td><td>30,384.14 EUR</td><td>Demo CFO (cfo@demo-group.example)</td><td>2026-12-23T12:50:19+00:00</td><td>CFO: payment file payment_run_GMBH_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement)</td></tr>
+<tr><td>P-42</td><td>payment_run</td><td>INC</td><td>16,900.00 USD</td><td>Demo CFO (cfo@demo-group.example)</td><td>2026-12-23T12:50:19+00:00</td><td>CFO: payment file payment_run_INC_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement)</td></tr>
+<tr><td>P-43</td><td>journal</td><td>INC</td><td>577.50 USD</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:22+00:00</td><td>AP lead: posted 208</td></tr>
+<tr><td>P-44</td><td>journal</td><td>GMBH</td><td>465.00 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:22+00:00</td><td>AP lead: posted 209</td></tr>
+<tr><td>P-45</td><td>journal</td><td>INC</td><td>8,350.00 USD</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:23+00:00</td><td>Finance manager: posted 210, reversal 217 on 2026-12-01</td></tr>
+<tr><td>P-46</td><td>journal</td><td>GMBH</td><td>7,307.21 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:23+00:00</td><td>Finance manager: posted 211, reversal 218 on 2026-12-01</td></tr>
+<tr><td>P-47</td><td>journal</td><td>INC</td><td>1,455.02 USD</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:22+00:00</td><td>AP lead: posted 212, reversal 215 on 2026-12-01</td></tr>
+<tr><td>P-48</td><td>journal</td><td>GMBH</td><td>244.09 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:22+00:00</td><td>AP lead: posted 213, reversal 216 on 2026-12-01</td></tr>
+<tr><td>P-49</td><td>journal</td><td>GMBH</td><td>1,909.71 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:22+00:00</td><td>AP lead: posted 214</td></tr>
+<tr><td>P-50</td><td>dunning</td><td>GMBH</td><td>1,785.00 EUR</td><td>Demo AP Lead (ap.lead@demo-group.example)</td><td>2026-12-23T12:50:22+00:00</td><td>AP lead: reminder reminder_P-50_level3.eml placed in the outbox (not sent by the demo)</td></tr>
+<tr><td>P-51</td><td>dunning</td><td>GMBH</td><td>10,714.29 EUR</td><td>Demo Finance Manager (finance.manager@demo-group.example)</td><td>2026-12-23T12:50:23+00:00</td><td>Finance manager: reminder reminder_P-51_level2.eml placed in the outbox (not sent by the demo)</td></tr>
+<tr><td>P-52</td><td>consolidation</td><td>GROUP</td><td>264,082.01 USD</td><td>Demo CFO (cfo@demo-group.example)</td><td>2026-12-23T12:50:27+00:00</td><td>CFO: consolidation_2026-11.csv released to the consolidation ledger, DRAFT: intercompany differences open</td></tr>
 </table></body></html>

@@ -1,8 +1,6 @@
 {
   "version": "2026-11.2",
   "framework": "ifrs",
-  "signed_off_by": "Group Controller (demo)",
-  "signed_off_on": "2026-12-01",
   "revenue": {
     "standard": "IFRS 15",
     "pattern": "straight-line by day over the subscription period",

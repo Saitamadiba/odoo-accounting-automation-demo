@@ -53,10 +53,9 @@ class Cash:
         partners = {norm(b["acc_number"]): b["partner_id"][0] for b in self.o.search_read(
             "res.partner.bank", [["company_id", "in", [self.cid, False]]], ["acc_number", "partner_id"], company=self.cid)}
         for r in new:
-            self.L.statement_line(self.ent, r["booking_date"], f"{r['counterparty']} | {r['remittance']}", float(r["amount"]),
-                                  partner=partners.get(norm(r["counterparty_iban"])) if r["counterparty_iban"] else None,
-                                  import_id=r["line_id"], account_number=r["counterparty_iban"] or None,
-                                  partner_name=r["counterparty"])
+            self.L.import_bank_line(self.ent, r["line_id"], r["booking_date"], f"{r['counterparty']} | {r['remittance']}", float(r["amount"]),
+                                    partner=partners.get(norm(r["counterparty_iban"])) if r["counterparty_iban"] else None,
+                                    account_number=r["counterparty_iban"] or None, partner_name=r["counterparty"])
         self.stats["imported"] += len(new)
         gl_close = self.L.balance(self.ent, bank, "2026-11-30")
         self.proof = {"statement_opening": float(meta["opening"]), "statement_closing": float(meta["closing"]),

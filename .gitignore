@@ -4,3 +4,4 @@ __pycache__/
 audit.db
 out/
 data/
+.demo_users.json

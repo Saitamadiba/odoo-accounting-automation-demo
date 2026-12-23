@@ -3,15 +3,16 @@
   seed                      build the synthetic group in a fresh Odoo database (+ input files)
   run                       e-mail intake, AP capture, bank import + matching, processor rec, revenue release, payment runs
   proposals | exceptions    list the queue
-  approve --by NAME --role ROLE [--all | ID ...] [--kind K]
-  reject ID --by NAME --note TEXT
+  approve --login LOGIN [--all | ID ...] [--kind K]     sign in to Odoo; name and role come from there
+  reject ID --login LOGIN --note TEXT
+  policy                    which policy is approved, by whom; `policy --approve --login LOGIN` (controller only)
   close                     vendor statements, depreciation, accruals, FX, credit losses, reminders, intercompany,
                             TB checks, flux, consolidation, checklist
   frameworks                compare the accounting frameworks; `frameworks KEY` shows one
-  framework KEY --by NAME   switch the reporting framework (before a close starts)
+  framework KEY --login L   switch the reporting framework (before a close starts)
   vat COUNTRY [DATE]        VAT rates of a country on a date
   rules                     read the official sources and report changed rates, laws and standards
-  rules --ack ID --by NAME  accept a changed law text as read
+  rules --ack ID --login L  accept a changed law text as read
   report                    close pack (Markdown + HTML) and the scorecard against data/planted.json
   remind [--today DATE]     close checklist items due or overdue (for cron)
   mcp                       read-only MCP server (stdio) for an AI assistant
@@ -55,10 +56,10 @@ def cmd_run(a):
     from . import processor
     from .ap import AP, payment_run
     from .cash import Cash
-    from .config import load_policy
+    from .config import require_approved_policy
     from .monthend import revenue_release
-    load_policy()
     L, audit = _ctx()
+    require_approved_policy(L.o)
     rid = run_id()
     st = load_state()
     from . import mail_intake
@@ -93,7 +94,8 @@ def cmd_run(a):
 
 
 def cmd_list(a, what):
-    _, audit = _ctx()
+    from .audit import Audit
+    audit = Audit()
     rows = audit.proposals(status=a.status) if what == "proposals" else audit.exceptions(status=a.status)
     for r in rows:
         if what == "proposals":
@@ -105,25 +107,54 @@ def cmd_list(a, what):
 
 def cmd_approve(a):
     from .approve import approve_many
-    L, audit = _ctx()
+    from .audit import Audit
+    from .config import require_approved_policy
+    from .identity import sign_in
     ids = [int(x.lstrip("P-")) for x in a.ids] if a.ids else None
     if not ids and not a.all:
         sys.exit("give proposal ids or --all")
-    for pid, status, note in approve_many(L, audit, a.by, a.role, ids, a.kind):
+    who = sign_in(a.login)
+    require_approved_policy(who.o)
+    print(f"signed in: {who}, {who.role or 'no approval role'}")
+    for pid, status, note in approve_many(Audit(), who, ids, a.kind):
         print(f"P-{pid}: {status}: {note}")
 
 
 def cmd_reject(a):
-    from .audit import check_approver
-    _, audit = _ctx()
-    check_approver(a.by)
-    audit.decide(int(a.id.lstrip("P-")), "rejected", a.by, a.note)
-    print("rejected")
+    from .approve import covers
+    from .audit import Audit
+    from .identity import sign_in
+    audit, pid, who = Audit(), int(a.id.lstrip("P-")), sign_in(a.login)
+    p = next((p for p in audit.proposals(status="proposed") if p["id"] == pid), None)
+    if not p:
+        sys.exit(f"P-{pid} is not waiting for a decision")
+    if not covers(who, p["approver_role"]):
+        sys.exit(f"P-{pid} needs {p['approver_role']} or above; {who} is {who.role or 'not an approver'}")
+    audit.decide(pid, "rejected", str(who), a.note)
+    print(f"rejected by {who}")
+
+
+def cmd_policy(a):
+    from .config import load_policy, policy_sha256
+    from .identity import sign_in
+    from .odoo import Odoo
+    if a.approve:
+        if not a.login:
+            sys.exit("--approve needs --login")
+        ok = sign_in(a.login).o.gate("approve_policy", policy_sha256(), load_policy()["version"])
+    else:
+        ok = Odoo().gate("policy")
+    if not ok:
+        sys.exit("no policy approved yet")
+    print(f"version {ok['version']} approved by {ok['by']} at {ok['at']} UTC, sha256 {ok['sha256'][:16]}")
+    print("files on disk: " + ("identical" if ok["sha256"] == policy_sha256() else "CHANGED since that approval: nothing will run"))
 
 
 def cmd_close(a):
+    from .config import require_approved_policy
     from .monthend import checklist, flux, fx_revaluation, intercompany, tb_checks
     L, audit = _ctx()
+    require_approved_policy(L.o)
     rid = run_id()
     st = load_state()
     from . import accruals, assets, consolidation, frameworks, receivables, vendor_statements
@@ -198,9 +229,10 @@ def cmd_rules(a):
     from .audit import Audit
     from .rulewatch import acknowledge, run
     if a.ack:
-        if not a.by:
-            sys.exit("--ack needs --by NAME")
-        print(acknowledge(a.ack, a.by, Audit()))
+        from .identity import sign_in
+        if not a.login:
+            sys.exit("--ack needs --login")
+        print(acknowledge(a.ack, str(sign_in(a.login)), Audit()))
         return
     r = run(Audit(), run_id())
     st = load_state()
@@ -224,7 +256,8 @@ def cmd_vat(a):
 
 def cmd_remind(a):
     from .monthend import checklist
-    _, audit = _ctx()
+    from .audit import Audit
+    audit = Audit()
     today = a.today or datetime.now().date().isoformat()
     due = [c for c in checklist(audit, load_state()) if c["status"] != "done" and c["due"] <= today]
     for c in due:
@@ -244,12 +277,11 @@ def main():
     s = sub.add_parser("approve")
     s.add_argument("ids", nargs="*")
     s.add_argument("--all", action="store_true")
-    s.add_argument("--by", required=True)
-    s.add_argument("--role", required=True, choices=["AP lead", "Finance manager", "CFO"])
+    s.add_argument("--login", required=True)
     s.add_argument("--kind", action="append")
     s = sub.add_parser("reject")
     s.add_argument("id")
-    s.add_argument("--by", required=True)
+    s.add_argument("--login", required=True)
     s.add_argument("--note", required=True)
     sub.add_parser("close")
     sub.add_parser("report")
@@ -260,14 +292,17 @@ def main():
     s.add_argument("key", nargs="?")
     s = sub.add_parser("framework")
     s.add_argument("key")
-    s.add_argument("--by", required=True)
+    s.add_argument("--login", required=True)
+    s = sub.add_parser("policy")
+    s.add_argument("--approve", action="store_true")
+    s.add_argument("--login")
     s = sub.add_parser("vat")
     s.add_argument("country")
     s.add_argument("date", nargs="?")
     s = sub.add_parser("rules")
     s.add_argument("--all", action="store_true")
     s.add_argument("--ack", metavar="SOURCE")
-    s.add_argument("--by")
+    s.add_argument("--login")
     a = ap.parse_args()
     if a.cmd == "seed":
         from .seed import main as m
@@ -280,6 +315,8 @@ def main():
         cmd_approve(a)
     elif a.cmd == "reject":
         cmd_reject(a)
+    elif a.cmd == "policy":
+        cmd_policy(a)
     elif a.cmd == "close":
         cmd_close(a)
     elif a.cmd == "report":
@@ -291,7 +328,8 @@ def main():
     elif a.cmd == "framework":
         from .audit import Audit
         from .frameworks import use
-        print(use(a.key, a.by, Audit()))
+        from .identity import sign_in
+        print(use(a.key, sign_in(a.login), Audit()))
     elif a.cmd == "vat":
         cmd_vat(a)
     elif a.cmd == "rules":

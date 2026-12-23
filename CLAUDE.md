@@ -2,13 +2,14 @@
 
 This code automates accounting. A wrong entry is worse than no entry, so these rules come first.
 
-1. **Never post.** Code may create Odoo drafts and proposals. Only `acctauto/approve.py` posts, and only
-   for a named human whose role covers the amount. Never add a code path, flag or MCP tool that bypasses it.
+1. **Never post.** Code may create Odoo drafts and proposals. Only the gate inside Odoo (`odoo_addons/acctauto_guard`) posts, and only
+   for a signed-in person whose role covers the amount. Never add a code path, flag, group or MCP tool that bypasses it, and
+   never take a name or role from the command line. A change to the gate needs an attack in `tests/test_gate.py`.
 2. **Fail closed.** A missing field, an unreadable document, a total that does not tie, an opening balance
    that differs from the ledger: stop that item with a reason. Never estimate, round away or default a value.
 3. **Deterministic accounting.** Matching, coding, VAT, revenue and FX rules are code, reviewed and tested.
    A model may only extract fields from a document into a fixed schema, and its output is validated like any input.
-4. **Policy before code.** Accounting treatments live in `policy.json`, signed off by the controller. If a
+4. **Policy before code.** Accounting treatments live in `policy.json`, approved in Odoo by a signed-in controller; never approve it yourself. If a
    change needs a new treatment, write it there and ask; do not decide it in code.
 5. **Every control has a planted case.** A new check gets a planted problem in `seed.py` (recorded in
    `data/planted.json`) and must keep the scorecard at all caught, all clean items unflagged, zero false alarms.

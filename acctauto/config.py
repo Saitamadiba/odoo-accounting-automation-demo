@@ -5,6 +5,7 @@ uses Odoo's generic chart, the German entity the SKR03 chart Odoo installs for G
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import date
 from pathlib import Path
@@ -18,6 +19,9 @@ REGISTER = DATA / "asset_register.csv"
 RULES = ROOT / "rules"
 OUT = ROOT / "out"
 AUDIT_DB = ROOT / "audit.db"
+DEMO_USERS = ROOT / ".demo_users.json"
+LIMITS = json.loads((ROOT / "odoo_addons/acctauto_guard/limits.json").read_text())   # the same file Odoo enforces
+BOT_LOGIN = "acctauto-bot"
 
 PERIOD_START = date(2026, 11, 1)
 CLOSE_DATE = date(2026, 11, 30)
@@ -94,27 +98,37 @@ TOL = {
     "po_qty_over": 0.0,         # never bill more than received (3-way)
     "arith_abs": 0.02,          # rounding allowed between lines, net, VAT and gross
     "dup_window_days": 45,      # same vendor + amount within this window = possible duplicate
-    "short_pay_abs": 25.0,      # a receipt short by <= 25 (bank charges) may be written off, on approval
+    "short_pay_abs": LIMITS["writeoff_max"],      # a receipt short by <= 25 (bank charges) may be written off, on approval
     "bank_date_days": 3,        # payout -> bank arrival window
     "flux_pct": 25.0, "flux_abs": {"USD": 5000.0, "EUR": 5000.0},
 }
 
-APPROVAL_LIMITS = [(2500.0, "AP lead"), (15000.0, "Finance manager"), (float("inf"), "CFO")]
+APPROVAL_LIMITS = [(float("inf") if limit is None else limit, role) for role, limit in LIMITS["roles"]]
+ROLES = [role for _, role in APPROVAL_LIMITS]
 
 
 def approver_role(amount: float) -> str:
-    for limit, role in APPROVAL_LIMITS:
-        if abs(amount) <= limit:
-            return role
-    return "CFO"
+    return next(role for limit, role in APPROVAL_LIMITS if abs(amount) <= limit)
 
 
 POLICY_FILE = ROOT / "policy.json"
+POLICY_FILES = [POLICY_FILE, RULES / "frameworks.json", RULES / "vat_rates.json"]
 
 
 def load_policy() -> dict:
-    """Accounting policy the automation applies. It refuses to run unless a controller signed it."""
-    p = json.loads(POLICY_FILE.read_text())
-    if not p.get("signed_off_by") or not p.get("signed_off_on"):
-        raise SystemExit("policy.json is not signed off by a controller: refusing to run")
-    return p
+    return json.loads(POLICY_FILE.read_text())
+
+
+def policy_sha256() -> str:
+    """Fingerprint of the exact policy and rule files on disk: changing one character changes it."""
+    return hashlib.sha256(json.dumps([[f.name, hashlib.sha256(f.read_bytes()).hexdigest()] for f in POLICY_FILES]).encode()).hexdigest()
+
+
+def require_approved_policy(o) -> dict:
+    """Refuse to run unless a signed-in controller approved exactly these files. The approval is kept in Odoo,
+    where the bot can read it but not write it."""
+    ok = o.gate("policy")
+    if not ok or ok["sha256"] != policy_sha256():
+        raise SystemExit("refusing to run: policy.json or rules/*.json " + (f"changed since {ok['by']} approved version {ok['version']}" if ok else
+                         "were never approved") + ". A controller must run: acctauto policy --approve --login LOGIN")
+    return ok

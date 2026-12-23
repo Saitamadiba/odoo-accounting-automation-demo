@@ -127,16 +127,18 @@ class AP:
 
         # crash recovery: a draft this bot made from this very file (sha in its narration) is adopted, not duplicated
         mine = self.o.search_read("account.move", [["company_id", "=", cid], ["move_type", "=", "in_invoice"],
-                                                   ["state", "=", "draft"], ["narration", "ilike", sha[:16]]],
+                                                   ["state", "=", "draft"], ["narration", "ilike", sha[:16]], ["create_uid", "=", self.o.uid]],
                                   ["id", "amount_total", "ref"], company=cid)
         if mine:
             m = mine[0]
-            base_amt = convert(doc.total, doc.currency, ENTITIES[ent]["currency"], doc.invoice_date)
+            if abs(m["amount_total"] - doc.total) > TOL["arith_abs"]:
+                return self.fail(pdf, sha, [("odoo_total", f"draft {m['id']} left by an interrupted run shows {m['amount_total']:.2f}, invoice says {doc.total:.2f}")], ent, doc)
+            seal = self.L.seal(ent, m["id"])
             self.audit.propose(self.run_id, f"ap_bill:{ent}:{vendor['id']}:{norm(doc.number)}", "ap_bill", ent,
                                f"Bill {doc.number} {vendor['name']} {doc.total:,.2f} {doc.currency} (recovered draft)",
-                               doc.total, doc.currency, approver_role(base_amt), pdf.name, sha, "recovered after interrupted run",
+                               doc.total, doc.currency, seal["role"], pdf.name, sha, "recovered after interrupted run",
                                {"move_id": m["id"], "partner_id": vendor["id"], "ref": m["ref"], "amount_total": round(m["amount_total"], 2),
-                                "currency": doc.currency, "invoice_date": doc.invoice_date.isoformat()}, "account.move", m["id"])
+                                "currency": doc.currency, "invoice_date": doc.invoice_date.isoformat(), "fingerprint": seal["fingerprint"]}, "account.move", m["id"])
             self.stats["recovered"] += 1
             return
         key = (ent, vendor["id"], norm(doc.number))
@@ -223,19 +225,19 @@ class AP:
             return self.fail(pdf, sha, [("odoo_total", f"Odoo computes {m['amount_total']:.2f}, invoice says {doc.total:.2f}: draft removed")], ent, doc)
         self.o.create("ir.attachment", {"name": pdf.name, "res_model": "account.move", "res_id": mid,
                                         "datas": base64.b64encode(pdf.read_bytes()).decode(), "mimetype": "application/pdf"}, company=cid)
-        base_amt = convert(doc.total, doc.currency, ENTITIES[ent]["currency"], doc.invoice_date)
+        seal = self.L.seal(ent, mid)
         payload = {"move_id": mid, "partner_id": vendor["id"], "ref": doc.number, "amount_total": round(m["amount_total"], 2),
-                   "currency": doc.currency, "invoice_date": doc.invoice_date.isoformat()}
+                   "currency": doc.currency, "invoice_date": doc.invoice_date.isoformat(), "fingerprint": seal["fingerprint"]}
         label = " (AI-extracted: compare with the image)" if doc.extractor != "parser" else ""
         self.audit.propose(self.run_id, f"ap_bill:{ent}:{vendor['id']}:{norm(doc.number)}", "ap_bill", ent,
                            f"Bill {doc.number} {vendor['name']} {doc.total:,.2f} {doc.currency}{label}",
-                           doc.total, doc.currency, approver_role(base_amt), pdf.name, sha, rule, payload,
+                           doc.total, doc.currency, seal["role"], pdf.name, sha, rule, payload,
                            "account.move", mid)
         self.stats["drafted"] += 1
 
 
-def payment_run(L: Ledger, audit: Audit, run_id: str, ent: str, pay_date: str, horizon: str):
-    """Propose a payment run: posted, open vendor bills due by `horizon`, vendor not on hold."""
+def payable(L: Ledger, audit: Audit, ent: str, horizon: str) -> tuple[list[dict], list]:
+    """Posted, open vendor bills due by `horizon`, vendor not on hold; and what was left out, with the reason."""
     o, cid = L.o, L.company(ent)
     held_vendors = {r["source"].split("|vendor=")[1].split("|")[0]
                     for r in audit.exceptions(kind="bank_details_changed", entity=ent)}
@@ -257,6 +259,20 @@ def payment_run(L: Ledger, audit: Audit, run_id: str, ent: str, pay_date: str, h
             continue
         items.append({"bill": ln["move_name"], "ref": ln["ref"], "vendor": vendor, "due": ln["date_maturity"],
                       "currency": ln["currency_id"][1], "amount": round(-ln["amount_residual_currency"], 2)})
+    return items, skipped
+
+
+def still_payable(L: Ledger, audit: Audit, ent: str, pay: dict) -> None:
+    """On approval: every bill in the run must still be open for the same amount, and its vendor not on hold."""
+    now = payable(L, audit, ent, pay["horizon"])[0]
+    gone = [i["bill"] for i in pay["items"] if i not in now]
+    if gone:
+        raise ValueError(f"{', '.join(gone)} paid, changed or on hold since the payment run was prepared: re-run")
+
+
+def payment_run(L: Ledger, audit: Audit, run_id: str, ent: str, pay_date: str, horizon: str):
+    """Propose a payment run for one date."""
+    items, skipped = payable(L, audit, ent, horizon)
     nk = f"payrun:{ent}:{pay_date}"
     old = audit.proposal(nk)
     if old and old["status"] == "approved":
@@ -266,7 +282,7 @@ def payment_run(L: Ledger, audit: Audit, run_id: str, ent: str, pay_date: str, h
     base = ENTITIES[ent]["currency"]
     from datetime import date as _d
     total = round(sum(convert(i["amount"], i["currency"], base, _d.fromisoformat(pay_date)) for i in items), 2)
-    payload = {"pay_date": pay_date, "items": items, "skipped": skipped, "total_base": total}
+    payload = {"pay_date": pay_date, "horizon": horizon, "items": items, "skipped": skipped, "total_base": total}
     if old and old["status"] == "proposed":
         if json.loads(old["payload"])["items"] == items:
             return {"items": len(items), "skipped": skipped}

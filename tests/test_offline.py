@@ -3,7 +3,6 @@ from datetime import date
 
 import pytest
 
-from acctauto.audit import check_approver
 from acctauto.extract import parse_text, to_number
 from acctauto.revenue import Order, liability_at, month_rollforward, recognised_to
 
@@ -90,12 +89,9 @@ def test_empty_text_is_refused_not_guessed():
         parse_text("   ")
 
 
-def test_preparer_cannot_approve():
-    with pytest.raises(PermissionError):
-        check_approver("acctauto")
-    with pytest.raises(PermissionError):
-        check_approver(" ")
-    check_approver("Dana Controller")
+def test_limits_come_from_the_file_odoo_enforces():
+    from acctauto.config import approver_role
+    assert [approver_role(x) for x in (0, 2500, 2500.01, -15000, 15000.01)] == ["AP lead", "AP lead", "Finance manager", "Finance manager", "CFO"]
 
 
 def test_ai_extraction_is_wired_to_structured_output(monkeypatch, tmp_path):

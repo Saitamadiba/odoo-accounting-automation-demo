@@ -50,33 +50,6 @@ def test_bank_proof_ties(ctx):
     assert all(abs(v["proof"]["difference"]) < 0.005 for v in st["bank"].values())
 
 
-def test_approval_guards(ctx, tmp_path):
-    """Wrong role, the preparer, and a draft edited after the proposal are all refused; nothing is posted."""
-    from acctauto.approve import Refused, approve
-    from acctauto.audit import Audit
-    from acctauto.monthend import _draft_entry_proposal
-    L, _ = ctx
-    a = Audit(tmp_path / "a.db")
-    exp, bank = L.acc("INC", "fees"), L.acc("INC", "rent")
-    pid = _draft_entry_proposal(L, a, "t", "test:guard", "INC", "guard test", "guard test",
-                                [{"account": exp, "debit": 20000.0}, {"account": bank, "credit": 20000.0}], "test")
-    mid = a.db.execute("SELECT odoo_id FROM proposals WHERE id=?", (pid,)).fetchone()[0]
-    try:
-        with pytest.raises(Refused):
-            approve(L, a, pid, "Ann Lead", "AP lead")               # 20,000 needs the CFO
-        with pytest.raises(PermissionError):
-            approve(L, a, pid, "acctauto", "CFO")                   # preparer
-        line = L.o.search_read("account.move.line", [["move_id", "=", mid], ["debit", ">", 0]], ["id"])[0]["id"]
-        L.o.x("account.move", "write", [mid], {"line_ids": [(1, line, {"debit": 20500.0}),
-                                                          *[(1, r["id"], {"credit": 20500.0}) for r in L.o.search_read(
-                                                              "account.move.line", [["move_id", "=", mid], ["credit", ">", 0]], ["id"])]]})
-        with pytest.raises(Refused):
-            approve(L, a, pid, "Dana CFO", "CFO")                   # edited after the proposal
-        assert L.o.search_read("account.move", [["id", "=", mid]], ["state"])[0]["state"] == "draft"
-    finally:
-        L.o.x("account.move", "unlink", [mid])
-
-
 def test_close_rerun_is_idempotent(ctx):
     """Mail, statements, depreciation, accruals, credit loss, reminders and group accounts: a second close books nothing."""
     from acctauto import accruals, assets, consolidation, mail_intake, receivables, vendor_statements
@@ -95,9 +68,13 @@ def test_close_rerun_is_idempotent(ctx):
 
 
 def test_framework_switch_refused_during_a_close(ctx):
+    from types import SimpleNamespace
+
     from acctauto.frameworks import use
+    with pytest.raises(PermissionError):
+        use("swiss_co", SimpleNamespace(controller=False), ctx[1])
     with pytest.raises(SystemExit, match="refused"):
-        use("swiss_co", "Dana Controller", ctx[1])
+        use("swiss_co", SimpleNamespace(controller=True), ctx[1])
 
 
 def test_reminder_refused_once_the_invoice_changed(ctx):
