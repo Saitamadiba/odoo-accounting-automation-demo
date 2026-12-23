@@ -178,6 +178,25 @@ and `0 9 * * 1-5 cd /path && .venv/bin/python -m acctauto remind`.
 | `acctauto/approve.py`, `audit.py` | approval gate, role limits, re-checks, audit trail |
 | `acctauto/report.py`, `mcp_server.py` | close pack and scorecard; read-only MCP server |
 
+## Using another ERP
+
+Odoo is the example ERP here because its API is open and free to run locally. The approach does not depend on it.
+
+**What carries over unchanged:** the controls (drafts and proposals only, the approval gate with role limits and
+re-checks, fail closed, idempotent reruns), the matching rules, the accounting treatments in `policy.json`, the checks
+against outside sources (bank statement, processor export, the other entity), the planted-case scorecard and the audit trail.
+
+**What would be rewritten:** the code that reads and writes the ledger. Today it is not one swappable layer. The connection
+is `acctauto/odoo.py` (60 lines), and the calls on Odoo objects such as `account.move` (journal entries and bills),
+`account.move.line`, `res.partner` (vendors and customers) and `account.bank.statement.line` sit in about 12 modules.
+On another ERP, these become calls to its own API: for NetSuite, for example, vendor bills, journal entries and bank
+data through its REST or SuiteTalk services.
+
+**How the port would be done:** first move every ledger read and write behind one interface (`find_bills`, `draft_bill`,
+`open_items`, `post_approved`…), with Odoo as its first implementation, and check that the scorecard stays at 48 / 48,
+15 / 15 and 0 false alarms. Then write the second implementation for the target ERP and rerun the same planted cases
+on its sandbox. The ERP changes; the test that proves the controls work stays the same.
+
 ## Not built (yet), stated plainly
 
 Sending the reminder letters, customer invoice generation, prepayments, e-invoicing formats (XRechnung, Peppol), VAT returns,
