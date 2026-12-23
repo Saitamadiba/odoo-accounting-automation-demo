@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Close pack Nov 2026</title><style>body{font:14px/1.45 -apple-system,Segoe UI,Helvetica,sans-serif;max-width:1180px;margin:32px auto;padding:0 20px;color:#1d2330}h1{font-size:24px}h2{font-size:17px;margin-top:30px;border-bottom:1px solid #d9dde5;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #d9dde5;padding:4px 7px;text-align:left;vertical-align:top}th{background:#f2f4f8}td:nth-child(n+2){font-variant-numeric:tabular-nums}p.b{margin:3px 0}em{color:#5b6478}</style><body><h1>Month-end close pack: Demo Group, November 2026</h1>
+<p><em>Synthetic group on Odoo 18 Community. Every figure below was produced by <code>acctauto</code> against the live Odoo database; every posting was approved by a named person (see the audit trail).</em></p>
+<h2>Scorecard against the planted problems</h2>
+<p class=b>• <b>Planted problems caught: 48 / 48</b>; clean invoices drafted without a flag: <b>15 / 15</b>; false alarms: <b>0</b>.</p>
+<p class=b>• Volume: 26 vendor invoices, 29 bank lines in 2 currencies, 57,256 processor transactions, 17,901 November subscription orders (schedule over 54,409 orders).</p>
+<p class=b>• Queue: 52 proposals (51 approved and applied), 36 open exceptions for people.</p>
+<table>
+<tr><th>area</th><th>planted problem</th><th>caught</th><th>by</th></tr>
+<tr><td>AP</td><td>duplicate_resent (016_scan_0007.pdf)</td><td>yes</td><td>E-5 duplicate</td></tr>
+<tr><td>AP</td><td>duplicate_of_posted (017_kessler_KB20260412.pdf)</td><td>yes</td><td>E-6 duplicate</td></tr>
+<tr><td>AP</td><td>arithmetic (018_vogel_VIT-26-0630.pdf)</td><td>yes</td><td>E-7 arithmetic</td></tr>
+<tr><td>AP</td><td>vat_rate (019_hartmann_HG-26-11-127.pdf)</td><td>yes</td><td>E-8 vat_rate</td></tr>
+<tr><td>AP</td><td>unknown_vendor (020_nordlicht_NE-2026-044.pdf)</td><td>yes</td><td>E-9 unknown_vendor</td></tr>
+<tr><td>AP</td><td>bank_details_changed (021_brandt_BCH-2026-1131.pdf)</td><td>yes</td><td>E-10 bank_details_changed</td></tr>
+<tr><td>AP</td><td>price_over_po (022_granite_GCS-3421.pdf)</td><td>yes</td><td>E-11 price_over_po</td></tr>
+<tr><td>AP</td><td>qty_over_receipt (023_kessler_KB-2026-0495.pdf)</td><td>yes</td><td>E-12 qty_over_receipt</td></tr>
+<tr><td>AP</td><td>currency_mismatch (024_thames_TDS-1209.pdf)</td><td>yes</td><td>E-13 currency_mismatch</td></tr>
+<tr><td>AP</td><td>unreadable_scan (026_hartmann_HG-26-11-133.pdf)</td><td>yes</td><td>E-14 no_text_layer</td></tr>
+<tr><td>Bank</td><td>partial_payment GMBH 2,784.60</td><td>yes</td><td>E-16 partial_payment</td></tr>
+<tr><td>Bank</td><td>overpayment GMBH 2,150.00</td><td>yes</td><td>E-17 overpayment</td></tr>
+<tr><td>Bank</td><td>unknown_payer GMBH 1,780.00</td><td>yes</td><td>E-18 unknown_payer</td></tr>
+<tr><td>Bank</td><td>already_paid GMBH 3,332.00</td><td>yes</td><td>E-15 already_paid</td></tr>
+<tr><td>Bank</td><td>ambiguous GMBH 2,915.50</td><td>yes</td><td>E-19 ambiguous</td></tr>
+<tr><td>Processor</td><td>unbooked chargeback txn_c014864</td><td>yes</td><td>E-23 unbooked_processor_item</td></tr>
+<tr><td>Processor</td><td>payout short in bank by 5.00</td><td>yes</td><td>E-22 payout_short</td></tr>
+<tr><td>Processor</td><td>payout po_0013 in transit at month end</td><td>yes</td><td>reconciling item (not an error)</td></tr>
+<tr><td>Bank</td><td>unidentified deposit 1,250.00</td><td>yes</td><td>E-21 unknown_payer</td></tr>
+<tr><td>Revenue</td><td>ledger contract liability off by +13.01</td><td>yes</td><td>E-24 deferred_revenue_tieout</td></tr>
+<tr><td>Intercompany</td><td>amount_differs INV/2026/00025</td><td>yes</td><td>E-30 intercompany_amount_differs</td></tr>
+<tr><td>Intercompany</td><td>missing_in_inc INV/2026/00027</td><td>yes</td><td>E-31 intercompany_missing_in_Inc</td></tr>
+<tr><td>FX</td><td>EUR item INV/2026/00025 (INC)</td><td>yes</td><td>revalued at the closing rate</td></tr>
+<tr><td>FX</td><td>USD item INV/2026/00021 (GMBH)</td><td>yes</td><td>revalued at the closing rate</td></tr>
+<tr><td>FX</td><td>GBP item TDS-1187 (GMBH)</td><td>yes</td><td>revalued at the closing rate</td></tr>
+<tr><td>Flux</td><td>INC 962000: 4 Bayview invoices in Nov vs 2 in Oct</td><td>yes</td><td>E-35 flux</td></tr>
+<tr><td>Flux</td><td>GMBH 4950: EU trademark filing 9,500 in Nov</td><td>yes</td><td>E-36 flux</td></tr>
+<tr><td>AP</td><td>scanned invoice (025_crescent_CA-77381.pdf)</td><td>yes</td><td>P-16 read, marked for comparison with the image</td></tr>
+<tr><td>Mail</td><td>lookalike sender</td><td>yes</td><td>E-1 mail_lookalike_sender</td></tr>
+<tr><td>Mail</td><td>forged sender</td><td>yes</td><td>E-2 mail_forged_sender</td></tr>
+<tr><td>Mail</td><td>bad attachment</td><td>yes</td><td>E-3 mail_bad_attachment</td></tr>
+<tr><td>Mail</td><td>link only</td><td>yes</td><td>E-4 mail_link_only</td></tr>
+<tr><td>Vendor statement</td><td>missing invoice BAN-55399</td><td>yes</td><td>E-25 statement_missing_invoice</td></tr>
+<tr><td>Vendor statement</td><td>missing credit note KC-2026-0031</td><td>yes</td><td>E-26 statement_missing_credit_note</td></tr>
+<tr><td>Vendor statement</td><td>amount differs TDS-1187</td><td>yes</td><td>E-27 statement_amount_differs</td></tr>
+<tr><td>Assets</td><td>camera in the ledger, not in the asset register</td><td>yes</td><td>E-28 asset_register_tieout</td></tr>
+<tr><td>Receivables</td><td>Nebel Games GmbH: 117 days overdue: a person decides</td><td>yes</td><td>E-29 collections_decision</td></tr>
+<tr><td>Receivables</td><td>reminder level 3 to Polar Verlag GmbH</td><td>yes</td><td>reminder prepared</td></tr>
+<tr><td>Receivables</td><td>reminder level 2 to Harbor Kids Media Inc.</td><td>yes</td><td>reminder prepared</td></tr>
+<tr><td>Receivables</td><td>no reminder to Donau Health GmbH: has paid, the payment is not matched yet</td><td>yes</td><td>held, E-16 partial_payment, E-19 ambiguous</td></tr>
+<tr><td>Receivables</td><td>no reminder to Rheinwerk Media AG: has paid, quoting the wrong invoice</td><td>yes</td><td>held, E-15 already_paid</td></tr>
+<tr><td>Accruals</td><td>cost without a booked invoice: BAN-55399 2,950.00</td><td>yes</td><td>accrued, reversed on 2026-12-01</td></tr>
+<tr><td>Accruals</td><td>cost without a booked invoice: PO-INC-0008 3,400.00</td><td>yes</td><td>accrued, reversed on 2026-12-01</td></tr>
+<tr><td>Accruals</td><td>cost without a booked invoice: Audit 2,000.00</td><td>yes</td><td>accrued, reversed on 2026-12-01</td></tr>
+<tr><td>Accruals</td><td>cost without a booked invoice: PO-GMBH-0016 1,314.00</td><td>yes</td><td>accrued, reversed on 2026-12-01</td></tr>
+<tr><td>Accruals</td><td>cost without a booked invoice: PO-GMBH-0017 2,200.00</td><td>yes</td><td>accrued, reversed on 2026-12-01</td></tr>
+<tr><td>Accruals</td><td>cost without a booked invoice: VIT-26-0630 2,800.00</td><td>yes</td><td>accrued, reversed on 2026-12-01</td></tr>
+<tr><td>Accruals</td><td>cost without a booked invoice: HG-26-11-127 620.00</td><td>yes</td><td>accrued, reversed on 2026-12-01</td></tr>
+</table>
+<h2>Close checklist</h2>
+<table>
+<tr><th>WD</th><th>due</th><th>task</th><th>status</th></tr>
+<tr><td>1</td><td>2026-12-01</td><td>Bank statements imported, opening balances agree</td><td>done</td></tr>
+<tr><td>1</td><td>2026-12-01</td><td>Mailbox read: no mail waiting for a person</td><td>4 mails stopped</td></tr>
+<tr><td>1</td><td>2026-12-01</td><td>AP inbox processed: every invoice drafted or in exceptions</td><td>10 invoices in exceptions</td></tr>
+<tr><td>2</td><td>2026-12-02</td><td>Cash application: every bank line matched or explained</td><td>6 exceptions, 0 matches to approve</td></tr>
+<tr><td>2</td><td>2026-12-02</td><td>Payment processor reconciled, no unexplained difference</td><td>2 exceptions</td></tr>
+<tr><td>2</td><td>2026-12-02</td><td>Vendor statements reconciled</td><td>3 differences</td></tr>
+<tr><td>3</td><td>2026-12-03</td><td>Depreciation posted, register agrees with the ledger</td><td>done, 1 open</td></tr>
+<tr><td>3</td><td>2026-12-03</td><td>Accruals posted</td><td>done</td></tr>
+<tr><td>3</td><td>2026-12-03</td><td>Credit loss allowance posted</td><td>done</td></tr>
+<tr><td>3</td><td>2026-12-03</td><td>Customer reminders released, collection cases decided</td><td>done, 1 open</td></tr>
+<tr><td>3</td><td>2026-12-03</td><td>Revenue release approved and posted</td><td>posted, tie-out open</td></tr>
+<tr><td>3</td><td>2026-12-03</td><td>FX revaluation approved and posted</td><td>done</td></tr>
+<tr><td>3</td><td>2026-12-03</td><td>Intercompany balances agreed with the other entity</td><td>2 differences</td></tr>
+<tr><td>4</td><td>2026-12-04</td><td>Trial balance checks pass</td><td>2 checks fail</td></tr>
+<tr><td>4</td><td>2026-12-04</td><td>Flux commentary reviewed by the controller</td><td>awaiting review</td></tr>
+<tr><td>5</td><td>2026-12-07</td><td>Group accounts consolidated, intercompany eliminated</td><td>draft, intercompany open</td></tr>
+<tr><td>5</td><td>2026-12-07</td><td>Management pack issued</td><td>open</td></tr>
+</table>
+<h2>Trial balance checks</h2>
+<table>
+<tr><th>entity</th><th>check</th><th>result</th><th>detail</th></tr>
+<tr><td>INC</td><td>trial balance sums to zero</td><td>pass</td><td>sum 0.00</td></tr>
+<tr><td>INC</td><td>bank ledger = statement closing</td><td>pass</td><td>ledger 2,672,759.39 vs statement 2,672,759.39</td></tr>
+<tr><td>INC</td><td>bank suspense = unmatched statement lines</td><td>pass</td><td>suspense -110,820.29; 2 unmatched lines totalling 110,820.29 (each is a proposal awaiting approval or an open exception)</td></tr>
+<tr><td>INC</td><td>no receivable/payable line without a partner</td><td>pass</td><td>0 lines</td></tr>
+<tr><td>INC</td><td>no draft entries outside the approval queue</td><td>pass</td><td>0 drafts in November, 0 awaiting approval</td></tr>
+<tr><td>GMBH</td><td>trial balance sums to zero</td><td>pass</td><td>sum 0.00</td></tr>
+<tr><td>GMBH</td><td>bank ledger = statement closing</td><td>pass</td><td>ledger 482,794.72 vs statement 482,794.72</td></tr>
+<tr><td>GMBH</td><td>bank suspense = unmatched statement lines</td><td>pass</td><td>suspense -12,962.10; 5 unmatched lines totalling 12,962.10 (each is a proposal awaiting approval or an open exception)</td></tr>
+<tr><td>GMBH</td><td>no receivable/payable line without a partner</td><td>pass</td><td>0 lines</td></tr>
+<tr><td>GMBH</td><td>no draft entries outside the approval queue</td><td>pass</td><td>0 drafts in November, 0 awaiting approval</td></tr>
+<tr><td>INC</td><td>nothing left to revalue after the posted FX entry</td><td>pass</td><td>remaining difference 0.0</td></tr>
+<tr><td>GMBH</td><td>nothing left to revalue after the posted FX entry</td><td>pass</td><td>remaining difference 0.0</td></tr>
+<tr><td>INC</td><td>credit loss allowance = calculation</td><td>pass</td><td>booked -0.00 vs required 0.00</td></tr>
+<tr><td>GMBH</td><td>credit loss allowance = calculation</td><td>pass</td><td>booked 1,909.71 vs required 1,909.71</td></tr>
+<tr><td>INC</td><td>nothing left to accrue</td><td>pass</td><td>not accrued 0.00</td></tr>
+<tr><td>GMBH</td><td>nothing left to accrue</td><td>pass</td><td>not accrued 0.00</td></tr>
+<tr><td>INC</td><td>statement of Bayview Ad Network LLC fully explained</td><td>pass</td><td>unexplained 0.00 USD</td></tr>
+<tr><td>INC</td><td>statement of Granite Contractor Services LLC fully explained</td><td>pass</td><td>unexplained 0.00 USD</td></tr>
+<tr><td>GMBH</td><td>statement of Kessler Bürobedarf GmbH fully explained</td><td>pass</td><td>unexplained 0.00 EUR</td></tr>
+<tr><td>GMBH</td><td>statement of Thames Design Studio Ltd fully explained</td><td>pass</td><td>unexplained 0.00 GBP</td></tr>
+<tr><td>GROUP</td><td>consolidated balance sums to zero</td><td>pass</td><td>sum 0.00</td></tr>
+<tr><td>GROUP</td><td>translation difference proved from the rates</td><td>pass</td><td>booked 21,761.26 vs recomputed 21,761.26</td></tr>
+<tr><td>INC</td><td>processor clearing fully explained</td><td>pass</td><td>unexplained 0.0</td></tr>
+<tr><td>INC</td><td>contract liability = revenue schedule</td><td><b>FAIL</b></td><td>{&#x27;ledger_liability_after_release&#x27;: 831183.48, &#x27;schedule_closing&#x27;: 831170.47, &#x27;difference&#x27;: 13.01, &#x27;explained_by&#x27;: &#x27;chargeback txn_c014864 of 13.01 on 2026-11-15, in the processor export but not in the ledger&#x27;}</td></tr>
+<tr><td>GROUP</td><td>intercompany balances agree (EUR)</td><td><b>FAIL</b></td><td>GmbH 99,350.00 vs Inc 95,700.00</td></tr>
+</table>
+<h2>Revenue (IFRS 15), Demo Group Inc., USD</h2>
+<table>
+<tr><th>opening liability</th><th>billings</th><th>revenue earned</th><th>reversed by refunds</th><th>refunded from liability</th><th>closing liability</th></tr>
+<tr><td>655,503.29</td><td>496,456.63</td><td>296,567.47</td><td>-5,733.53</td><td>-24,221.97</td><td>831,170.47</td></tr>
+</table>
+<p>Revenue for November (net): <b>290,833.94</b>. Ledger liability after the release 831,183.48 vs schedule 831,170.47: difference <b>+13.01</b> (explained by the chargeback txn_c014864 of 13.01 on 2026-11-15, in the processor export but not in the ledger).</p>
+<h2>Payment processor (Inc.)</h2>
+<table>
+<tr><th>processor balance</th><th>+ payouts in transit</th><th>+ payouts not yet applied</th><th>− items missing in the ledger</th><th>= expected ledger</th><th>ledger (as if approved)</th><th>unexplained</th></tr>
+<tr><td>17,046.56</td><td>98,305.46</td><td>109,575.29</td><td>-28.01</td><td>224,955.32</td><td>224,955.32</td><td><b>0.00</b></td></tr>
+</table>
+<h2>FX revaluation (IAS 21, closing rate 2026-11-30)</h2>
+<table>
+<tr><th>entity</th><th>item</th><th>partner</th><th>open (FC)</th><th>carrying</th><th>at closing rate</th><th>difference</th></tr>
+<tr><td>INC</td><td>BILL/2026/11/0001, BILL/2026/10/0006 INV/2026/00026, INV/2026/00025</td><td>Demo Group GmbH (intercompany)</td><td>-95,700.00 EUR</td><td>-108,639.02</td><td>-107,184.00</td><td>+1,455.02</td></tr>
+<tr><td>GMBH</td><td>BILL/2026/11/0005, BILL/2026/10/0006 TDS-1203, TDS-1187</td><td>Thames Design Studio Ltd</td><td>-6,960.00 GBP</td><td>-8,060.12</td><td>-8,140.71</td><td>-80.59</td></tr>
+<tr><td>GMBH</td><td>INV/2026/00021</td><td>Harbor Kids Media Inc.</td><td>12,000.00 USD</td><td>10,389.61</td><td>10,714.29</td><td>+324.68</td></tr>
+</table>
+<h2>Intercompany (GmbH receivable vs Inc payable, EUR)</h2>
+<table>
+<tr><th>invoice</th><th>GmbH</th><th>Inc</th><th>status</th></tr>
+<tr><td>INV/2026/00025</td><td>45,800.00</td><td>48,500.00</td><td>amount differs</td></tr>
+<tr><td>INV/2026/00026</td><td>47,200.00</td><td>47,200.00</td><td>agreed</td></tr>
+<tr><td>INV/2026/00027</td><td>6,350.00</td><td>-</td><td>missing in Inc</td></tr>
+</table>
+<p>Total GmbH 99,350.00 vs Inc 95,700.00: difference +3,650.00 EUR, to correct before eliminating on consolidation.</p>
+<h2>E-mail intake</h2>
+<p>30 accepted, 3 quarantined, 1 needs person. Stopped mails are listed under open exceptions; nothing in them was opened or saved.</p>
+<h2>Vendor statements</h2>
+<table>
+<tr><th>vendor</th><th>their balance</th><th>ours</th><th>difference explained</th><th>unexplained</th><th>lines to clear</th></tr>
+<tr><td>Bayview Ad Network LLC</td><td>30,550.00 USD</td><td>27,600.00</td><td>+2,950.00</td><td><b>0.00</b></td><td>BAN-55399 invoice not received +2,950.00</td></tr>
+<tr><td>Granite Contractor Services LLC</td><td>15,580.00 USD</td><td>11,900.00</td><td>+3,680.00</td><td><b>0.00</b></td><td>GCS-3421 held by us (E-11 price_over_po) +3,680.00</td></tr>
+<tr><td>Kessler Bürobedarf GmbH</td><td>4,906.37 EUR</td><td>2,416.89</td><td>+2,489.48</td><td><b>0.00</b></td><td>KB-2026-0495 held by us (E-12 qty_over_receipt) +2,606.10; KC-2026-0031 credit note not booked -116.62</td></tr>
+<tr><td>Thames Design Studio Ltd</td><td>9,310.00 GBP</td><td>6,960.00</td><td>+2,350.00</td><td><b>0.00</b></td><td>TDS-1187 amount differs +150.00; TDS-1209 held by us (E-13 currency_mismatch) +2,200.00</td></tr>
+</table>
+<h2>Depreciation</h2>
+<table>
+<tr><th>company</th><th>asset</th><th>cost</th><th>November</th><th>book value</th></tr>
+<tr><td>INC</td><td>A-001 Laptops (10)</td><td>18,990.00</td><td>527.50</td><td>17,407.50</td></tr>
+<tr><td>INC</td><td>A-002 Meeting room furniture</td><td>6,000.00</td><td>50.00</td><td>5,850.00</td></tr>
+<tr><td>INC</td><td><b>total</b>; ledger 24,507.50, difference +1,250.00</td><td></td><td><b>577.50</b></td><td><b>23,257.50</b></td></tr>
+<tr><td>GMBH</td><td>A-101 Test devices and servers</td><td>14,400.00</td><td>400.00</td><td>13,200.00</td></tr>
+<tr><td>GMBH</td><td>A-102 Office furniture</td><td>7,800.00</td><td>65.00</td><td>7,605.00</td></tr>
+<tr><td>GMBH</td><td>A-103 Conference phone</td><td>850.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>GMBH</td><td><b>total</b>; ledger 20,805.00, difference +0.00</td><td></td><td><b>465.00</b></td><td><b>20,805.00</b></td></tr>
+</table>
+<h2>Accruals (reversed on 2026-12-01)</h2>
+<table>
+<tr><th>company</th><th>evidence</th><th>item</th><th>amount</th><th>in company currency</th></tr>
+<tr><td>INC</td><td>receipt</td><td>Granite Contractor Services LLC PO-INC-0008: Contract designer (hours), 40 received, not billed</td><td>3,400.00 USD</td><td>3,400.00</td></tr>
+<tr><td>INC</td><td>statement</td><td>Bayview Ad Network LLC BAN-55399 on the vendor statement, not received</td><td>2,950.00 USD</td><td>2,950.00</td></tr>
+<tr><td>INC</td><td>contract</td><td>Audit of the 2026 accounts, 1/12 of 24,000</td><td>2,000.00 USD</td><td>2,000.00</td></tr>
+<tr><td>GMBH</td><td>receipt</td><td>Thames Design Studio Ltd PO-GMBH-0017: Store screenshots refresh, 1 received, not billed</td><td>2,200.00 GBP</td><td>2,573.21</td></tr>
+<tr><td>GMBH</td><td>receipt</td><td>Kessler Bürobedarf GmbH PO-GMBH-0016: Bürostuhl ergonomisch, 6 received, not billed</td><td>1,314.00 EUR</td><td>1,314.00</td></tr>
+<tr><td>GMBH</td><td>held</td><td>Vogel IT-Beratung GmbH VIT-26-0630 held for arithmetic (E-7), net amount</td><td>2,800.00 EUR</td><td>2,800.00</td></tr>
+<tr><td>GMBH</td><td>held</td><td>Hartmann Gebäudeservice GmbH HG-26-11-127 held for vat_rate (E-8), net amount</td><td>620.00 EUR</td><td>620.00</td></tr>
+<tr><td>GMBH</td><td>not accrued</td><td>Nordlicht Events GmbH NE-2026-044 2,350.00 EUR</td><td></td><td>unknown_vendor (E-9): decide by hand</td></tr>
+<tr><td>GMBH</td><td>not accrued</td><td>Brandt Cloud Hosting GmbH BCH-2026-1131 480.00 EUR</td><td></td><td>bank_details_changed (E-10): decide by hand</td></tr>
+</table>
+<h2>Receivables of the GmbH and credit loss allowance (IFRS 9, simplified approach)</h2>
+<table>
+<tr><th>age</th><th>invoices</th><th>open, gross</th><th>net of VAT</th></tr>
+<tr><td>current</td><td>3</td><td>7,815.50</td><td>7,350.00</td></tr>
+<tr><td>1-30 days</td><td>4</td><td>21,602.79</td><td>19,864.29</td></tr>
+<tr><td>31-60 days</td><td>1</td><td>1,785.00</td><td>1,500.00</td></tr>
+<tr><td>&gt;90 days</td><td>1</td><td>3,570.00</td><td>3,000.00</td></tr>
+</table>
+<p>Allowance required <b>1,909.71 EUR</b>, booked 1,909.71. VAT is left out because it is recovered when a debt goes bad.</p>
+<h2>Customer reminders</h2>
+<table>
+<tr><th>customer</th><th>days overdue</th><th>open EUR</th><th>action</th></tr>
+<tr><td>Polar Verlag GmbH</td><td>60</td><td>1,785.00</td><td>reminder level 3</td></tr>
+<tr><td>Harbor Kids Media Inc.</td><td>28</td><td>10,714.29</td><td>reminder level 2</td></tr>
+<tr><td>Donau Health GmbH</td><td>24</td><td>2,915.50</td><td>no reminder: E-16 partial_payment, E-19 ambiguous</td></tr>
+<tr><td>Rheinwerk Media AG</td><td>14</td><td>3,332.00</td><td>no reminder: E-15 already_paid</td></tr>
+<tr><td>Nebel Games GmbH</td><td>117</td><td>3,570.00</td><td>reminders exhausted, a person decides</td></tr>
+</table>
+<h2>Group accounts in USD, DRAFT: intercompany differences open</h2>
+<p>Debit positive, credit negative, from the start of the group to 2026-11-30. Closing rate 1.12, November average 1.142.</p>
+<table>
+<tr><th>caption</th><th>Inc.</th><th>GmbH (EUR)</th><th>GmbH (USD)</th><th>eliminations</th><th>group</th></tr>
+<tr><td>Cash</td><td>2,672,759.39</td><td>482,794.72</td><td>540,730.09</td><td>0.00</td><td><b>3,213,489.48</b></td></tr>
+<tr><td>Trade receivables</td><td>0.00</td><td>32,863.58</td><td>36,807.21</td><td>0.00</td><td><b>36,807.21</b></td></tr>
+<tr><td>Intercompany receivable</td><td>0.00</td><td>99,350.00</td><td>111,272.00</td><td>-104,160.00</td><td><b>7,112.00</b></td></tr>
+<tr><td>Other current assets</td><td>114,135.03</td><td>-2,861.13</td><td>-3,204.47</td><td>0.00</td><td><b>110,930.56</b></td></tr>
+<tr><td>Fixed assets</td><td>24,507.50</td><td>20,805.00</td><td>23,301.60</td><td>0.00</td><td><b>47,809.10</b></td></tr>
+<tr><td>Trade payables</td><td>-42,900.00</td><td>-49,565.80</td><td>-55,513.70</td><td>0.00</td><td><b>-98,413.70</b></td></tr>
+<tr><td>Intercompany payable</td><td>-107,184.00</td><td>0.00</td><td>0.00</td><td>104,160.00</td><td><b>-3,024.00</b></td></tr>
+<tr><td>Other current liabilities</td><td>-9,600.00</td><td>-14,565.21</td><td>-16,313.04</td><td>0.00</td><td><b>-25,913.04</b></td></tr>
+<tr><td>Deferred revenue</td><td>-831,183.48</td><td>0.00</td><td>0.00</td><td>0.00</td><td><b>-831,183.48</b></td></tr>
+<tr><td>Share capital</td><td>-1,524,990.00</td><td>-423,050.00</td><td>-490,738.00</td><td>0.00</td><td><b>-2,015,728.00</b></td></tr>
+<tr><td>Translation difference (CTA)</td><td>0.00</td><td>0.00</td><td>21,761.26</td><td>0.00</td><td><b>21,761.26</b></td></tr>
+<tr><td>Revenue</td><td>-623,665.17</td><td>-73,089.61</td><td>-84,024.70</td><td>0.00</td><td><b>-707,689.87</b></td></tr>
+<tr><td>Intercompany revenue</td><td>0.00</td><td>-145,150.00</td><td>-167,173.71</td><td>159,922.01</td><td><b>-7,251.70</b></td></tr>
+<tr><td>Operating expenses</td><td>166,305.23</td><td>70,467.54</td><td>80,780.78</td><td>0.00</td><td><b>247,086.01</b></td></tr>
+<tr><td>Intercompany expense</td><td>161,767.02</td><td>0.00</td><td>0.00</td><td>-158,662.02</td><td><b>3,105.00</b></td></tr>
+<tr><td>Depreciation</td><td>1,732.50</td><td>2,245.00</td><td>2,593.43</td><td>0.00</td><td><b>4,325.93</b></td></tr>
+<tr><td>Currency result</td><td>-1,684.02</td><td>-244.09</td><td>-278.75</td><td>0.00</td><td><b>-1,962.77</b></td></tr>
+<tr><td>Exchange difference on eliminations</td><td>0.00</td><td>0.00</td><td>0.00</td><td>-1,259.99</td><td><b>-1,259.99</b></td></tr>
+</table>
+<p>Group result November <b>200,793.40 USD</b>, to date 463,647.39. Balance check 0.00. Translation difference 21,761.26, recomputed from the rates 21,761.26. Not eliminated because the companies disagree: Intercompany receivable 7,112.00, Intercompany payable -3,024.00, Intercompany revenue -7,251.70, Intercompany expense 3,105.00.</p>
+<h2>The same close under other frameworks (reporting: IFRS)</h2>
+<table>
+<tr><th>framework</th><th>allowance GmbH EUR</th><th>depreciation to date Inc. USD</th><th>depreciation to date GmbH EUR</th><th>currency result in profit Inc. USD</th><th>currency result in profit GmbH EUR</th><th>group profit vs reporting, USD</th></tr>
+<tr><td>IFRS</td><td>1,909.71</td><td>1,732.50</td><td>2,245.00</td><td>1,455.02</td><td>244.09</td><td><b>+0.00</b></td></tr>
+<tr><td>US GAAP</td><td>1,909.71</td><td>1,796.79</td><td>2,328.57</td><td>1,455.02</td><td>244.09</td><td><b>-157.89</b></td></tr>
+<tr><td>Swiss GAAP FER</td><td>1,787.14</td><td>1,770.00</td><td>2,293.75</td><td>1,455.02</td><td>244.09</td><td><b>+45.18</b></td></tr>
+<tr><td>Swiss Code of Obligations</td><td>2,366.43</td><td>2,274.00</td><td>2,777.50</td><td>0.00</td><td>-80.59</td><td><b>-3,468.09</b></td></tr>
+<tr><td>German GAAP (HGB)</td><td>1,787.14</td><td>1,697.88</td><td>1,420.83</td><td>1,455.02</td><td>244.09</td><td><b>+1,094.97</b></td></tr>
+<tr><td>French GAAP (PCG)</td><td>1,500.00</td><td>1,732.50</td><td>1,465.83</td><td>0.00</td><td>-80.59</td><td><b>-487.12</b></td></tr>
+<tr><td>UK GAAP (FRS 102)</td><td>1,500.00</td><td>1,732.50</td><td>2,245.00</td><td>1,455.02</td><td>244.09</td><td><b>+458.88</b></td></tr>
+<tr><td>Japanese GAAP</td><td>1,729.71</td><td>2,573.75</td><td>2,166.25</td><td>1,455.02</td><td>244.09</td><td><b>-551.45</b></td></tr>
+<tr><td>Chinese standards (ASBE / CAS)</td><td>1,909.71</td><td>1,882.50</td><td>1,660.83</td><td>1,455.02</td><td>244.09</td><td><b>+504.27</b></td></tr>
+<tr><td>Indian standards (Ind AS)</td><td>1,909.71</td><td>1,732.50</td><td>1,465.83</td><td>1,455.02</td><td>244.09</td><td><b>+872.67</b></td></tr>
+</table>
+<p>Rates, useful lives and limits per framework are demo policy inputs in <code>rules/frameworks.json</code>. Interactive version: <code>out/frameworks.html</code>.</p>
+<h2>Rule watch, 2026-12-23</h2>
+<p>17 of 20 official sources read, 3 to check by hand. 0 need a decision or a look, 5 for information (<code>out/rules/digest_2026-12-23.md</code>).</p>
+<h2>Flux: November vs October, flagged accounts (draft commentary, to be reviewed)</h2>
+<table>
+<tr><th>entity</th><th>account</th><th>Nov</th><th>Oct</th><th>change</th><th>draft commentary</th></tr>
+<tr><td>INC</td><td>400000 Product Sales</td><td>290,834</td><td>232,086</td><td>+58,748 (+25 %)</td><td>Revenue release: 290,834 vs 232,086 (1 vs 1 entries)</td></tr>
+<tr><td>INC</td><td>962000 Sales Expenses</td><td>30,550</td><td>12,100</td><td>+18,450 (+152 %)</td><td>Bayview Ad Network LLC: 27,600 vs 12,100 (4 vs 2 entries); Accruals: 2,950 vs 0 (1 vs 0 entries)</td></tr>
+<tr><td>GMBH</td><td>4900 Other operating expenses</td><td>23,785</td><td>16,948</td><td>+6,837 (+40 %)</td><td>Accruals: 5,373 vs 0 (1 vs 0 entries); Vogel IT-Beratung GmbH: 15,900 vs 11,400 (2 vs 1 entries)</td></tr>
+<tr><td>GMBH</td><td>4950 Legal and consulting expenses</td><td>12,700</td><td>1,800</td><td>+10,900 (+606 %)</td><td>Lindner Rechtsanwälte PartG mbB: 12,700 vs 1,800 (2 vs 1 entries)</td></tr>
+</table>
+<h2>Open exceptions (for people)</h2>
+<table>
+<tr><th>id</th><th>entity</th><th>kind</th><th>what to do</th></tr>
+<tr><td>E-1</td><td>GROUP</td><td>mail_lookalike_sender</td><td>mail from billing@kesler-buero.example (&#x27;Rechnung KB-2026-0502&#x27;): domain kesler-buero.example imitates kessler-buero.example (Kessler Bürobedarf GmbH). Likely payment fraud: do not answer; call the vendor on the number in the master file</td></tr>
+<tr><td>E-2</td><td>GMBH</td><td>mail_forged_sender</td><td>mail from billing@vogel-it.example (&#x27;Rechnung VIT-26-0641&#x27;): sender check failed (spf=fail, dkim=fail). Do not answer; call the vendor on the number in the master file</td></tr>
+<tr><td>E-3</td><td>GROUP</td><td>mail_bad_attachment</td><td>mail from rechnung@office-scan.example (&#x27;Rechnung November&#x27;): &#x27;Rechnung_November.pdf&#x27; is named .pdf but is not a PDF</td></tr>
+<tr><td>E-4</td><td>INC</td><td>mail_link_only</td><td>mail from billing@summit-workspace.example (&#x27;Your invoice is ready&#x27;): asks to download the invoice from a link. The link was not opened: ask the vendor for the PDF</td></tr>
+<tr><td>E-5</td><td>unassigned</td><td>duplicate</td><td>016_scan_0007.pdf: identical file to 010_bayview_BAN-55240.pdf, already processed (re-sent copy)</td></tr>
+<tr><td>E-6</td><td>GMBH</td><td>duplicate</td><td>017_kessler_KB20260412.pdf: vendor invoice KB20260412 is already in Odoo as BILL/2026/10/0004 (ref KB-2026-0412, posted, 1228.08, 2026-10-14)</td></tr>
+<tr><td>E-7</td><td>GMBH</td><td>arithmetic</td><td>018_vogel_VIT-26-0630.pdf: net 2800.00 + VAT 532.00 = 3332.00, total printed 3422.00</td></tr>
+<tr><td>E-8</td><td>GMBH</td><td>vat_rate</td><td>019_hartmann_HG-26-11-127.pdf: VAT rate 16 % is not valid here (allowed: 7, 19 %; DE rates on 2026-11-20)</td></tr>
+<tr><td>E-9</td><td>GMBH</td><td>unknown_vendor</td><td>020_nordlicht_NE-2026-044.pdf: &#x27;Nordlicht Events GmbH&#x27; (VAT DE866666666) is not in Demo Group GmbH&#x27;s vendor master; closest name: &#x27;Brandt Cloud Hosting GmbH&#x27;. Onboard the vendor (KYC, bank details) before booking.</td></tr>
+<tr><td>E-10</td><td>GMBH</td><td>bank_details_changed</td><td>021_brandt_BCH-2026-1131.pdf: bank account on the invoice DE25999999990000008888 differs from the vendor master. HOLD: confirm by calling Brandt Cloud Hosting GmbH on the number in the master file, not one printed on the invoice. Invoice says: &#x27;Bitte beachten Sie unsere neue Bankverbindung.&#x27;</td></tr>
+<tr><td>E-11</td><td>INC</td><td>price_over_po</td><td>022_granite_GCS-3421.pdf: &#x27;Contract designer (hours)&#x27;: unit price 92.00 vs PO 85.00 (+8.2 %, tolerance 2.0 %)</td></tr>
+<tr><td>E-12</td><td>GMBH</td><td>qty_over_receipt</td><td>023_kessler_KB-2026-0495.pdf: &#x27;Bürostuhl ergonomisch&#x27;: billed 10, received 6, already billed 0 -&gt; open 6 (3-way match fails)</td></tr>
+<tr><td>E-13</td><td>GMBH</td><td>currency_mismatch</td><td>024_thames_TDS-1209.pdf: invoice in EUR, PO PO-GMBH-0017 in GBP</td></tr>
+<tr><td>E-14</td><td>unassigned</td><td>no_text_layer</td><td>026_hartmann_HG-26-11-133.pdf: no text layer; the two local readers disagree: invoice number: model read &#x27;HG-36-11-133&#x27;, OCR does not confirm it; invoice date: model read &#x27;24.11.2026&#x27;, OCR does not confirm it; bill-to: model read &#x27;Demo Group GmbH&#x27;, OCR does not confirm it; net: model read 310.00, OCR does not confirm it; total: model read 368.90, OCR does not confirm it</td></tr>
+<tr><td>E-15</td><td>GMBH</td><td>already_paid</td><td>Rheinwerk Media AG</td><td>Rechnung INV/2026/00002: INV/2026/00002 already paid in full. Second payment of 3,332.00: refund the customer or hold as credit (ask them)</td></tr>
+<tr><td>E-16</td><td>GMBH</td><td>partial_payment</td><td>Donau Health GmbH</td><td>Teilzahlung INV/2026/00014: received 2,784.60 for INV/2026/00014 open 4,641.00 (difference -1,856.40 EUR). Decide: apply as partial or dispute the rest</td></tr>
+<tr><td>E-17</td><td>GMBH</td><td>overpayment</td><td>Alpenblick Verlag GmbH</td><td>INV/2026/00017: received 2,150.00 for INV/2026/00017 open 2,100.00 (difference +50.00 EUR). Decide: refund or credit the excess</td></tr>
+<tr><td>E-18</td><td>GMBH</td><td>unknown_payer</td><td>M. MUSTERFRAU</td><td>Zahlung: +1,780.00 EUR from unknown counterparty, no reference and no matching open item. Stays in bank suspense until identified (call the bank for the sender details)</td></tr>
+<tr><td>E-19</td><td>GMBH</td><td>ambiguous</td><td>Donau Health GmbH</td><td>Zahlung November: 2 open items of 2,915.50 for Donau Health GmbH (INV/2026/00006, INV/2026/00019) and no reference: ask the payer</td></tr>
+<tr><td>E-21</td><td>INC</td><td>unknown_payer</td><td>INCOMING WIRE</td><td>REF 88231 SENDER UNKNOWN: +1,250.00 USD from unknown counterparty, no reference and no matching open item. Stays in bank suspense until identified (call the bank for the sender details)</td></tr>
+<tr><td>E-22</td><td>INC</td><td>payout_short</td><td>bank received 109,570.29 for payout po_0011, processor paid 109,575.29 (difference -5.00): ask the bank/processor; book the difference once explained</td></tr>
+<tr><td>E-23</td><td>INC</td><td>unbooked_processor_item</td><td>chargeback txn_c014864 (order ORD-014864, -13.01 + fee 15.00) on 2026-11-15 is in the processor export but not in the ledger (-28.01 USD)</td></tr>
+<tr><td>E-24</td><td>INC</td><td>deferred_revenue_tieout</td><td>contract liability in the ledger 831,183.48 vs the revenue schedule 831,170.47 (+13.01 USD)</td></tr>
+<tr><td>E-25</td><td>INC</td><td>statement_missing_invoice</td><td>Bayview Ad Network LLC statement 2026-11-30: BAN-55399 2,950.00 USD, invoice not received</td></tr>
+<tr><td>E-26</td><td>GMBH</td><td>statement_missing_credit_note</td><td>Kessler Bürobedarf GmbH statement 2026-11-30: KC-2026-0031 -116.62 EUR, credit note not booked</td></tr>
+<tr><td>E-27</td><td>GMBH</td><td>statement_amount_differs</td><td>Thames Design Studio Ltd statement 2026-11-30: TDS-1187 4,950.00 GBP, amount differs (ours 4,800.00)</td></tr>
+<tr><td>E-28</td><td>INC</td><td>asset_register_tieout</td><td>fixed assets in the ledger 24,507.50 vs asset register 23,257.50 (+1,250.00 USD)</td></tr>
+<tr><td>E-29</td><td>GMBH</td><td>collections_decision</td><td>Nebel Games GmbH: 3,570.00 EUR open, 117 days overdue. Reminders are exhausted: decide on collection, payment plan or write-off</td></tr>
+<tr><td>E-30</td><td>GMBH</td><td>intercompany_amount_differs</td><td>intercompany INV/2026/00025: GmbH 45,800.00 EUR vs Inc 48,500.00 EUR (amount differs)</td></tr>
+<tr><td>E-31</td><td>INC</td><td>intercompany_missing_in_Inc</td><td>intercompany INV/2026/00027: GmbH 6,350.00 EUR vs Inc - EUR (missing in Inc)</td></tr>
+<tr><td>E-32</td><td>INC</td><td>tb_check</td><td>INC: contract liability = revenue schedule fails</td></tr>
+<tr><td>E-33</td><td>GROUP</td><td>tb_check</td><td>GROUP: intercompany balances agree (EUR) fails</td></tr>
+<tr><td>E-34</td><td>INC</td><td>flux</td><td>400000 Product Sales: 290,834 vs 232,086 USD (+58,748, +25 %)</td></tr>
+<tr><td>E-35</td><td>INC</td><td>flux</td><td>962000 Sales Expenses: 30,550 vs 12,100 USD (+18,450, +152 %)</td></tr>
+<tr><td>E-36</td><td>GMBH</td><td>flux</td><td>4950 Legal and consulting expenses: 12,700 vs 1,800 EUR (+10,900, +606 %)</td></tr>
+<tr><td>E-37</td><td>GMBH</td><td>flux</td><td>4900 Other operating expenses: 23,785 vs 16,948 EUR (+6,837, +40 %)</td></tr>
+</table>
+<h2>Audit trail: approvals</h2>
+<table>
+<tr><th>proposal</th><th>kind</th><th>entity</th><th>amount</th><th>approved by</th><th>when</th><th>result</th></tr>
+<tr><td>P-1</td><td>ap_bill</td><td>GMBH</td><td>1,041.25 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 161</td></tr>
+<tr><td>P-2</td><td>ap_bill</td><td>GMBH</td><td>11,305.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 162</td></tr>
+<tr><td>P-3</td><td>ap_bill</td><td>GMBH</td><td>7,616.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 163</td></tr>
+<tr><td>P-4</td><td>ap_bill</td><td>GMBH</td><td>1,375.64 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 164</td></tr>
+<tr><td>P-5</td><td>ap_bill</td><td>GMBH</td><td>2,160.00 GBP</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 165</td></tr>
+<tr><td>P-6</td><td>ap_bill</td><td>GMBH</td><td>3,855.60 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 166</td></tr>
+<tr><td>P-7</td><td>ap_bill</td><td>GMBH</td><td>1,118.60 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 167</td></tr>
+<tr><td>P-8</td><td>ap_bill</td><td>GMBH</td><td>11,305.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 168</td></tr>
+<tr><td>P-9</td><td>ap_bill</td><td>GMBH</td><td>3,808.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 169</td></tr>
+<tr><td>P-10</td><td>ap_bill</td><td>INC</td><td>6,400.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 170</td></tr>
+<tr><td>P-11</td><td>ap_bill</td><td>INC</td><td>7,100.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 171</td></tr>
+<tr><td>P-12</td><td>ap_bill</td><td>INC</td><td>6,800.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 172</td></tr>
+<tr><td>P-13</td><td>ap_bill</td><td>INC</td><td>7,300.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 173</td></tr>
+<tr><td>P-14</td><td>ap_bill</td><td>INC</td><td>8,500.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 174</td></tr>
+<tr><td>P-15</td><td>ap_bill</td><td>INC</td><td>11,900.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 175</td></tr>
+<tr><td>P-16</td><td>ap_bill</td><td>INC</td><td>3,400.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: posted 176</td></tr>
+<tr><td>P-17</td><td>bank_match</td><td>GMBH</td><td>-3,784.20 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-18</td><td>bank_match</td><td>GMBH</td><td>4,200.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:38+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-19</td><td>bank_match</td><td>GMBH</td><td>-1,118.60 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-20</td><td>bank_match</td><td>GMBH</td><td>5,600.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-21</td><td>bank_match</td><td>GMBH</td><td>1,428.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-22</td><td>bank_match</td><td>GMBH</td><td>3,927.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-23</td><td>bank_match</td><td>GMBH</td><td>1,948.50 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-24</td><td>bank_match</td><td>GMBH</td><td>4,200.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-25</td><td>bank_match</td><td>GMBH</td><td>-13,566.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-26</td><td>bank_match</td><td>GMBH</td><td>5,600.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-27</td><td>bank_match</td><td>GMBH</td><td>3,927.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:39+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-28</td><td>bank_match</td><td>GMBH</td><td>4,641.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-29</td><td>bank_match</td><td>GMBH</td><td>3,332.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-30</td><td>bank_match</td><td>GMBH</td><td>1,428.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-31</td><td>bank_match</td><td>GMBH</td><td>-12.50 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-32</td><td>bank_match</td><td>INC</td><td>-12,100.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-33</td><td>bank_match</td><td>INC</td><td>-12,750.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-34</td><td>bank_match</td><td>INC</td><td>-35.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-35</td><td>processor_payout</td><td>INC</td><td>101,697.69 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-36</td><td>processor_payout</td><td>INC</td><td>98,969.01 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-37</td><td>processor_payout</td><td>INC</td><td>103,634.07 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-38</td><td>journal</td><td>INC</td><td>290,833.94 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:40+00:00</td><td>CFO: posted 206</td></tr>
+<tr><td>P-40</td><td>bank_match</td><td>INC</td><td>-8,500.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:42+00:00</td><td>CFO: reconciled</td></tr>
+<tr><td>P-41</td><td>payment_run</td><td>GMBH</td><td>30,384.14 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:42+00:00</td><td>CFO: payment file payment_run_GMBH_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement)</td></tr>
+<tr><td>P-42</td><td>payment_run</td><td>INC</td><td>16,900.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:42+00:00</td><td>CFO: payment file payment_run_INC_2026-12-01.csv released to the bank upload folder (payments are booked from the bank statement)</td></tr>
+<tr><td>P-43</td><td>journal</td><td>INC</td><td>577.50 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 208</td></tr>
+<tr><td>P-44</td><td>journal</td><td>GMBH</td><td>465.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 209</td></tr>
+<tr><td>P-45</td><td>journal</td><td>INC</td><td>8,350.00 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 210, reversal 215 on 2026-12-01</td></tr>
+<tr><td>P-46</td><td>journal</td><td>GMBH</td><td>7,307.21 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:44+00:00</td><td>CFO: posted 211, reversal 216 on 2026-12-01</td></tr>
+<tr><td>P-47</td><td>journal</td><td>INC</td><td>1,455.02 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: posted 212, reversal 217 on 2026-12-01</td></tr>
+<tr><td>P-48</td><td>journal</td><td>GMBH</td><td>244.09 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: posted 213, reversal 218 on 2026-12-01</td></tr>
+<tr><td>P-49</td><td>journal</td><td>GMBH</td><td>1,909.71 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: posted 214</td></tr>
+<tr><td>P-50</td><td>dunning</td><td>GMBH</td><td>1,785.00 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: reminder reminder_P-50_level3.eml placed in the outbox (not sent by the demo)</td></tr>
+<tr><td>P-51</td><td>dunning</td><td>GMBH</td><td>10,714.29 EUR</td><td>Demo Controller</td><td>2026-12-23T12:18:45+00:00</td><td>CFO: reminder reminder_P-51_level2.eml placed in the outbox (not sent by the demo)</td></tr>
+<tr><td>P-52</td><td>consolidation</td><td>GROUP</td><td>264,082.01 USD</td><td>Demo Controller</td><td>2026-12-23T12:18:47+00:00</td><td>CFO: consolidation_2026-11.csv released to the consolidation ledger, DRAFT: intercompany differences open</td></tr>
+</table></body></html>

@@ -1,0 +1,22 @@
+From: ar@demo-group.example
+To: accounts@harbor.example
+Subject: Second payment reminder: INV/2026/00021
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Harbor Kids Media Inc.
+
+Hello,
+
+we have not yet received payment for the invoices below. Please pay within 7 =
+days, or contact us if something is unclear.
+
+INV/2026/00021, due 2026-11-02: 12,000.00 USD
+
+Total: 12,000.00 USD
+
+If you have already paid, please ignore this message.
+
+Kind regards
+Accounts receivable, Demo Group GmbH

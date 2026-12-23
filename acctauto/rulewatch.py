@@ -20,6 +20,7 @@ import difflib
 import hashlib
 import html
 import json
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
@@ -229,4 +230,4 @@ def run(audit: Audit | None, run_id: str, today: date | None = None, get=fetch, 
         md += [f"- {t}{' [' + ', '.join(c) + ']' if c else ''} <{u}>" for _, _, t, u, c in rows] + [""]
     path = folder / f"digest_{today}.md"
     path.write_text("\n".join(md))
-    return {"summary": summary, "findings": [{"severity": s, "text": t, "url": u, "covers": c} for s, _, t, u, c in found], "digest": str(path), "date": today.isoformat()}
+    return {"summary": summary, "findings": [{"severity": s, "text": t, "url": u, "covers": c} for s, _, t, u, c in found], "digest": os.path.relpath(path), "date": today.isoformat()}

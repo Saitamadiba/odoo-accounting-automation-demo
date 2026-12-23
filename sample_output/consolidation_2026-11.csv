@@ -1,0 +1,14 @@
+entry,caption,debit,credit
+"Income and expense INV/2026/00024 (45,800.00 EUR agreed)",Intercompany revenue,53128.0,0
+"Income and expense INV/2026/00024 (45,800.00 EUR agreed)",Intercompany expense,0,53128.0
+"Income and expense INV/2026/00024 (45,800.00 EUR agreed)",Exchange difference on eliminations,0.0,-0.0
+"Income and expense INV/2026/00025 (45,800.00 EUR agreed)",Intercompany revenue,52891.61,0
+"Income and expense INV/2026/00025 (45,800.00 EUR agreed)",Intercompany expense,0,52670.01
+"Income and expense INV/2026/00025 (45,800.00 EUR agreed)",Exchange difference on eliminations,0,221.6
+"Balance INV/2026/00025 (45,800.00 EUR agreed)",Intercompany payable,51296.0,0
+"Balance INV/2026/00025 (45,800.00 EUR agreed)",Intercompany receivable,0,51296.0
+"Income and expense INV/2026/00026 (47,200.00 EUR agreed)",Intercompany revenue,53902.4,0
+"Income and expense INV/2026/00026 (47,200.00 EUR agreed)",Intercompany expense,0,52864.01
+"Income and expense INV/2026/00026 (47,200.00 EUR agreed)",Exchange difference on eliminations,0,1038.39
+"Balance INV/2026/00026 (47,200.00 EUR agreed)",Intercompany payable,52864.0,0
+"Balance INV/2026/00026 (47,200.00 EUR agreed)",Intercompany receivable,0,52864.0

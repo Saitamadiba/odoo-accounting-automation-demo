@@ -9,6 +9,14 @@ The group is synthetic: **Demo Group Inc.** (USD, Odoo's generic chart; sells ap
 through a payment processor) and **Demo Group GmbH** (EUR, German SKR03 chart; development and
 licences, invoices Inc. for its services). Every company, person, invoice and bank account is fictional.
 
+## Where to start (for a reviewer, about 20 minutes)
+
+1. [`sample_output/close_pack_2026-11.html`](sample_output/close_pack_2026-11.html): what the controller receives, with every exception and its reason.
+2. [`CLAUDE.md`](CLAUDE.md): the rules Claude Code works under in this repo (never post, fail closed, every control has a planted case).
+3. [`acctauto/approve.py`](acctauto/approve.py): the only code that posts, with role limits and re-checks before applying.
+4. [`acctauto/ap.py`](acctauto/ap.py) and [`acctauto/processor.py`](acctauto/processor.py): the invoice controls and the payment-processor reconciliation.
+5. [`tests/test_integration.py`](tests/test_integration.py): the scorecard and the idempotency test.
+
 ## Results (November 2026 close, one laptop, about 90 seconds including building the database)
 
 | area | input | done by the automation | left for a person |
@@ -30,7 +38,8 @@ licences, invoices Inc. for its services). Every company, person, invoice and ba
 
 **Scorecard.** The seed plants 48 cases (problems, and traps where the right answer is to do nothing) and records them in `data/planted.json`:
 **48 / 48 handled**, the **15 / 15** clean invoices drafted without a flag, **0 false alarms**
-(`tests/test_integration.py` asserts all three). The close pack is in `out/close_pack_2026-11.html`.
+(`tests/test_integration.py` asserts all three). The close pack is in `out/close_pack_2026-11.html`; a copy from a run on 23 December 2026 is in
+[`sample_output/`](sample_output/), so it can be read without installing anything.
 
 | planted problem | how it is caught |
 |---|---|

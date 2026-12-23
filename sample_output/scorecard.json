@@ -1,0 +1,301 @@
+{
+ "rows": [
+  {
+   "area": "AP",
+   "planted": "duplicate_resent (016_scan_0007.pdf)",
+   "caught": true,
+   "by": "E-5 duplicate"
+  },
+  {
+   "area": "AP",
+   "planted": "duplicate_of_posted (017_kessler_KB20260412.pdf)",
+   "caught": true,
+   "by": "E-6 duplicate"
+  },
+  {
+   "area": "AP",
+   "planted": "arithmetic (018_vogel_VIT-26-0630.pdf)",
+   "caught": true,
+   "by": "E-7 arithmetic"
+  },
+  {
+   "area": "AP",
+   "planted": "vat_rate (019_hartmann_HG-26-11-127.pdf)",
+   "caught": true,
+   "by": "E-8 vat_rate"
+  },
+  {
+   "area": "AP",
+   "planted": "unknown_vendor (020_nordlicht_NE-2026-044.pdf)",
+   "caught": true,
+   "by": "E-9 unknown_vendor"
+  },
+  {
+   "area": "AP",
+   "planted": "bank_details_changed (021_brandt_BCH-2026-1131.pdf)",
+   "caught": true,
+   "by": "E-10 bank_details_changed"
+  },
+  {
+   "area": "AP",
+   "planted": "price_over_po (022_granite_GCS-3421.pdf)",
+   "caught": true,
+   "by": "E-11 price_over_po"
+  },
+  {
+   "area": "AP",
+   "planted": "qty_over_receipt (023_kessler_KB-2026-0495.pdf)",
+   "caught": true,
+   "by": "E-12 qty_over_receipt"
+  },
+  {
+   "area": "AP",
+   "planted": "currency_mismatch (024_thames_TDS-1209.pdf)",
+   "caught": true,
+   "by": "E-13 currency_mismatch"
+  },
+  {
+   "area": "AP",
+   "planted": "unreadable_scan (026_hartmann_HG-26-11-133.pdf)",
+   "caught": true,
+   "by": "E-14 no_text_layer"
+  },
+  {
+   "area": "Bank",
+   "planted": "partial_payment GMBH 2,784.60",
+   "caught": true,
+   "by": "E-16 partial_payment"
+  },
+  {
+   "area": "Bank",
+   "planted": "overpayment GMBH 2,150.00",
+   "caught": true,
+   "by": "E-17 overpayment"
+  },
+  {
+   "area": "Bank",
+   "planted": "unknown_payer GMBH 1,780.00",
+   "caught": true,
+   "by": "E-18 unknown_payer"
+  },
+  {
+   "area": "Bank",
+   "planted": "already_paid GMBH 3,332.00",
+   "caught": true,
+   "by": "E-15 already_paid"
+  },
+  {
+   "area": "Bank",
+   "planted": "ambiguous GMBH 2,915.50",
+   "caught": true,
+   "by": "E-19 ambiguous"
+  },
+  {
+   "area": "Processor",
+   "planted": "unbooked chargeback txn_c014864",
+   "caught": true,
+   "by": "E-23 unbooked_processor_item"
+  },
+  {
+   "area": "Processor",
+   "planted": "payout short in bank by 5.00",
+   "caught": true,
+   "by": "E-22 payout_short"
+  },
+  {
+   "area": "Processor",
+   "planted": "payout po_0013 in transit at month end",
+   "caught": true,
+   "by": "reconciling item (not an error)"
+  },
+  {
+   "area": "Bank",
+   "planted": "unidentified deposit 1,250.00",
+   "caught": true,
+   "by": "E-21 unknown_payer"
+  },
+  {
+   "area": "Revenue",
+   "planted": "ledger contract liability off by +13.01",
+   "caught": true,
+   "by": "E-24 deferred_revenue_tieout"
+  },
+  {
+   "area": "Intercompany",
+   "planted": "amount_differs INV/2026/00025",
+   "caught": true,
+   "by": "E-30 intercompany_amount_differs"
+  },
+  {
+   "area": "Intercompany",
+   "planted": "missing_in_inc INV/2026/00027",
+   "caught": true,
+   "by": "E-31 intercompany_missing_in_Inc"
+  },
+  {
+   "area": "FX",
+   "planted": "EUR item INV/2026/00025 (INC)",
+   "caught": true,
+   "by": "revalued at the closing rate"
+  },
+  {
+   "area": "FX",
+   "planted": "USD item INV/2026/00021 (GMBH)",
+   "caught": true,
+   "by": "revalued at the closing rate"
+  },
+  {
+   "area": "FX",
+   "planted": "GBP item TDS-1187 (GMBH)",
+   "caught": true,
+   "by": "revalued at the closing rate"
+  },
+  {
+   "area": "Flux",
+   "planted": "INC 962000: 4 Bayview invoices in Nov vs 2 in Oct",
+   "caught": true,
+   "by": "E-35 flux"
+  },
+  {
+   "area": "Flux",
+   "planted": "GMBH 4950: EU trademark filing 9,500 in Nov",
+   "caught": true,
+   "by": "E-36 flux"
+  },
+  {
+   "area": "AP",
+   "planted": "scanned invoice (025_crescent_CA-77381.pdf)",
+   "caught": true,
+   "by": "P-16 read, marked for comparison with the image"
+  },
+  {
+   "area": "Mail",
+   "planted": "lookalike sender",
+   "caught": true,
+   "by": "E-1 mail_lookalike_sender"
+  },
+  {
+   "area": "Mail",
+   "planted": "forged sender",
+   "caught": true,
+   "by": "E-2 mail_forged_sender"
+  },
+  {
+   "area": "Mail",
+   "planted": "bad attachment",
+   "caught": true,
+   "by": "E-3 mail_bad_attachment"
+  },
+  {
+   "area": "Mail",
+   "planted": "link only",
+   "caught": true,
+   "by": "E-4 mail_link_only"
+  },
+  {
+   "area": "Vendor statement",
+   "planted": "missing invoice BAN-55399",
+   "caught": true,
+   "by": "E-25 statement_missing_invoice"
+  },
+  {
+   "area": "Vendor statement",
+   "planted": "missing credit note KC-2026-0031",
+   "caught": true,
+   "by": "E-26 statement_missing_credit_note"
+  },
+  {
+   "area": "Vendor statement",
+   "planted": "amount differs TDS-1187",
+   "caught": true,
+   "by": "E-27 statement_amount_differs"
+  },
+  {
+   "area": "Assets",
+   "planted": "camera in the ledger, not in the asset register",
+   "caught": true,
+   "by": "E-28 asset_register_tieout"
+  },
+  {
+   "area": "Receivables",
+   "planted": "Nebel Games GmbH: 117 days overdue: a person decides",
+   "caught": true,
+   "by": "E-29 collections_decision"
+  },
+  {
+   "area": "Receivables",
+   "planted": "reminder level 3 to Polar Verlag GmbH",
+   "caught": true,
+   "by": "reminder prepared"
+  },
+  {
+   "area": "Receivables",
+   "planted": "reminder level 2 to Harbor Kids Media Inc.",
+   "caught": true,
+   "by": "reminder prepared"
+  },
+  {
+   "area": "Receivables",
+   "planted": "no reminder to Donau Health GmbH: has paid, the payment is not matched yet",
+   "caught": true,
+   "by": "held, E-16 partial_payment, E-19 ambiguous"
+  },
+  {
+   "area": "Receivables",
+   "planted": "no reminder to Rheinwerk Media AG: has paid, quoting the wrong invoice",
+   "caught": true,
+   "by": "held, E-15 already_paid"
+  },
+  {
+   "area": "Accruals",
+   "planted": "cost without a booked invoice: BAN-55399 2,950.00",
+   "caught": true,
+   "by": "accrued, reversed on 2026-12-01"
+  },
+  {
+   "area": "Accruals",
+   "planted": "cost without a booked invoice: PO-INC-0008 3,400.00",
+   "caught": true,
+   "by": "accrued, reversed on 2026-12-01"
+  },
+  {
+   "area": "Accruals",
+   "planted": "cost without a booked invoice: Audit 2,000.00",
+   "caught": true,
+   "by": "accrued, reversed on 2026-12-01"
+  },
+  {
+   "area": "Accruals",
+   "planted": "cost without a booked invoice: PO-GMBH-0016 1,314.00",
+   "caught": true,
+   "by": "accrued, reversed on 2026-12-01"
+  },
+  {
+   "area": "Accruals",
+   "planted": "cost without a booked invoice: PO-GMBH-0017 2,200.00",
+   "caught": true,
+   "by": "accrued, reversed on 2026-12-01"
+  },
+  {
+   "area": "Accruals",
+   "planted": "cost without a booked invoice: VIT-26-0630 2,800.00",
+   "caught": true,
+   "by": "accrued, reversed on 2026-12-01"
+  },
+  {
+   "area": "Accruals",
+   "planted": "cost without a booked invoice: HG-26-11-127 620.00",
+   "caught": true,
+   "by": "accrued, reversed on 2026-12-01"
+  }
+ ],
+ "caught": 48,
+ "planted": 48,
+ "clean_invoices": 15,
+ "clean_drafted": 15,
+ "false_flags": [],
+ "other_review_items": [
+  "400000 Product Sales: 290,834 vs 232,086 USD (+58,748, +25 %)",
+  "4900 Other operating expenses: 23,785 vs 16,948 EUR (+6,837, +40 %)"
+ ]
+}
