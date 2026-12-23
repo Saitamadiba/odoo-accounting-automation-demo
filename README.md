@@ -194,8 +194,8 @@ and `0 9 * * 1-5 cd /path && .venv/bin/python -m acctauto remind`.
 
 Odoo is the example ERP here because its API is open and free to run locally. The approach does not depend on it.
 
-**What carries over unchanged:** the controls (drafts and proposals only, the approval gate with role limits and
-re-checks, fail closed, idempotent reruns), the matching rules, the accounting treatments in `policy.json`, the checks
+**What carries over unchanged:** the control design and the attacks that test it (drafts only, signed-in approvers with limits, one-step
+check and posting, fail closed, idempotent reruns), the matching rules, the accounting treatments in `policy.json`, the checks
 against outside sources (bank statement, processor export, the other entity), the planted-case scorecard and the audit trail.
 
 **What would be rewritten:** the approval gate, using the target ERP's own roles and approval workflow, and the code that reads and writes the ledger. Today it is not one swappable layer. The connection
